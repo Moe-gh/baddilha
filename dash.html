@@ -79,11 +79,9 @@
 <script>
 const BASE = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
 const API = BASE + "/dash";
-// Two ways in: (1) inside the Salla merchant panel (embedded page, ?token=... from Salla),
-// (2) the private link from the app settings (key in the URL fragment, never sent to any server log).
-const p = new URLSearchParams(location.hash.slice(1));
+// Only one way in: inside the Salla merchant panel (embedded page, ?token=... from Salla).
 const q = new URLSearchParams(location.search);
-let auth = { store: p.get("s"), key: p.get("k") };
+let auth = null;
 let embedded = null;
 
 function loadSdk() {
@@ -177,7 +175,7 @@ async function load() {
       const act = cell("", "act");
       const btn = (label, status, cls) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.onclick = () => decide(r.id, status); act.append(b); };
       if (r.status === "pending") { btn("قبول", "approved", "ok"); btn("رفض", "rejected"); }
-      if (r.status === "approved") btn("تم الاستلام", "completed", "ok");
+      if (r.status === "approved") { btn("تم الاستلام", "completed", "ok"); btn("رفض", "rejected"); }
       tb.append(tr);
     }
   } catch (e) {
@@ -188,7 +186,11 @@ async function decide(id, status) {
   try { await post("/decide", { id, status }); load(); } catch { $("err").textContent = "ما قدرنا نحفظ القرار."; }
 }
 (async () => {
-  if (q.get("token")) {
+  if (!q.get("token")) {
+    $("err").textContent = "افتح اللوحة من داخل سلة: لوحة التحكم ← التطبيقات ← بدلها.";
+    return;
+  }
+  {
     try { await bootEmbedded(); }
     catch (e) {
       // Show the problem inside the Salla panel instead of closing the page.
