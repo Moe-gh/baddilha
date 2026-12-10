@@ -32,6 +32,8 @@
   .act button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px; cursor:pointer; font:inherit; font-size:13px; margin:2px; }
   .act button.ok { border-color:var(--brand); color:var(--brand); }
   .err { color:var(--high); }
+  body.in-salla main { padding-top: 8px; }
+  body.in-salla h1, body.in-salla .sub { display:none; }
   .pill { display:inline-block; font-size:11px; border-radius:999px; padding:1px 7px; margin-top:4px; background:#fee2e2; color:var(--high); }
   .due { font-size:12px; color:var(--med); }
   .due.late { color:var(--high); font-weight:700; }
@@ -62,10 +64,39 @@
   </table>
 </main>
 <script>
-const API = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api/dash";
-// The key lives in the URL fragment so it is never sent to any server log.
+const BASE = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
+const API = BASE + "/dash";
+// Two ways in: (1) inside the Salla merchant panel (embedded page, ?token=... from Salla),
+// (2) the private link from the app settings (key in the URL fragment, never sent to any server log).
 const p = new URLSearchParams(location.hash.slice(1));
-const auth = { store: p.get("s"), key: p.get("k") };
+const q = new URLSearchParams(location.search);
+let auth = { store: p.get("s"), key: p.get("k") };
+let embedded = null;
+
+function loadSdk() {
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/@salla.sa/embedded-sdk@0.2.7/dist/umd/index.js";
+    s.integrity = "sha384-vC+7QSu8G7BKrTkRz/qmsDFFRjUT9hLAooZSc2FGaeToAWibCx+lPG4gjcfRRpwn";
+    s.crossOrigin = "anonymous";
+    s.onload = ok; s.onerror = fail;
+    document.head.append(s);
+  });
+}
+
+async function bootEmbedded() {
+  await loadSdk();
+  embedded = window.Salla.embedded;
+  await embedded.init();
+  const token = embedded.auth.getToken();
+  const r = await fetch(BASE + "/embed/session", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.session) throw new Error(d.error || "unauthorized");
+  auth = { session: d.session };
+  document.body.classList.add("in-salla");
+}
 const $ = (id) => document.getElementById(id);
 const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو تلف", not_as_described:"مو مثل الوصف", wrong_item:"منتج غلط", changed_mind:"غير رأيه" };
 const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
@@ -139,7 +170,14 @@ async function load() {
 async function decide(id, status) {
   try { await post("/decide", { id, status }); load(); } catch { $("err").textContent = "ما قدرنا نحفظ القرار."; }
 }
-load();
+(async () => {
+  if (q.get("token")) {
+    try { await bootEmbedded(); }
+    catch (e) { if (embedded) embedded.destroy(); $("err").textContent = "ما قدرنا نتحقق من حسابك في سلة. حدّث الصفحة."; return; }
+  }
+  await load();
+  if (embedded) { embedded.ready(); try { embedded.page.setTitle("بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
+})();
 </script>
 </body>
 </html>
