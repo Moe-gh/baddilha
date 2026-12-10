@@ -36,9 +36,12 @@
     (kids || []).forEach(function (c) { e.appendChild(c); });
     return e;
   }
-  function post(path, body) {
-    return fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); });
+  async function post(path, body) {
+    var r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    var d = {};
+    try { d = await r.json(); } catch (e) { d = {}; }
+    if (!r.ok) throw new Error(d.error || "x");
+    return d;
   }
 
   function mount() {
@@ -119,9 +122,10 @@
     close.addEventListener("click", function () { ov.className = "ov"; });
     ov.addEventListener("click", function (ev) { if (ev.target === ov) ov.className = "ov"; });
 
-    find.addEventListener("click", function () {
+    find.addEventListener("click", async function () {
       e1.textContent = ""; find.disabled = true;
-      post("/lookup", { store: store, order: order.value, phone: phone.value }).then(function (d) {
+      try {
+        var d = await post("/lookup", { store: store, order: order.value, phone: phone.value });
         found = d;
         bonusTag.textContent = "+" + d.bonus_percent + "% هدية";
         items.textContent = "";
@@ -134,11 +138,11 @@
         });
         showInfo();
         s1.className = "hide"; s2.className = "";
-      }).catch(function (e) { e1.textContent = ERR[e.message] || "صار خطأ، جرب مرة ثانية."; })
-        .then(function () { find.disabled = false; });
+      } catch (e) { e1.textContent = ERR[e.message] || "صار خطأ، جرب مرة ثانية."; }
+      find.disabled = false;
     });
 
-    send.addEventListener("click", function () {
+    send.addEventListener("click", async function () {
       e2.textContent = "";
       var chosen = [];
       items.querySelectorAll(".it").forEach(function (row) {
@@ -150,13 +154,13 @@
       var res = opts.querySelector("input:checked");
       if (!res) { e2.textContent = ERR.no_res; return; }
       send.disabled = true;
-      post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, note: note.value })
-        .then(function (d) {
-          s2.className = "hide"; s3.className = "ok";
-          if (d.status === "approved") { t3.textContent = "تمت الموافقة على طلبك"; p3.textContent = "بيتواصل معك المتجر بخطوات إرسال المنتج."; }
-          else { p3.textContent = "المتجر بيراجع طلبك ويرد عليك قريب."; }
-        }).catch(function (e) { e2.textContent = ERR[e.message] || "صار خطأ، جرب مرة ثانية."; })
-        .then(function () { send.disabled = false; });
+      try {
+        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, note: note.value });
+        s2.className = "hide"; s3.className = "ok";
+        if (d.status === "approved") { t3.textContent = "تمت الموافقة على طلبك"; p3.textContent = "بيتواصل معك المتجر بخطوات إرسال المنتج."; }
+        else { p3.textContent = "المتجر بيراجع طلبك ويرد عليك قريب."; }
+      } catch (e) { e2.textContent = ERR[e.message] || "صار خطأ، جرب مرة ثانية."; }
+      send.disabled = false;
     });
   }
 
