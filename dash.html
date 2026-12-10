@@ -74,6 +74,10 @@ let auth = { store: p.get("s"), key: p.get("k") };
 let embedded = null;
 
 function loadSdk() {
+  // The SDK's browser build reads process.env.NODE_ENV (left over from its bundler); without this
+  // shim its message handler throws and init() never resolves. "production" also turns on its
+  // check that messages really come from Salla's dashboard.
+  window.process = window.process || { env: { NODE_ENV: "production" } };
   return new Promise((ok, fail) => {
     const s = document.createElement("script");
     s.src = "https://unpkg.com/@salla.sa/embedded-sdk@0.2.7/dist/umd/index.js";
