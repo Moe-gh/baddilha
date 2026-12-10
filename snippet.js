@@ -1,5 +1,5 @@
 // Baddilha storefront snippet: a "استبدال واسترجاع" button that opens the return form
-// inside the store itself (Shadow DOM modal; no iframe, no eval, no history changes).
+// inside the store itself, in a Shadow DOM modal.
 (function () {
   var API = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
   var FAULT = ["defect", "not_as_described", "wrong_item"];
