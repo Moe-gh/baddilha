@@ -24,6 +24,7 @@
     ".op{display:block;border:1.5px solid #dfe7e4;border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;font-weight:400}.op input{width:auto;margin-left:6px}.op small{display:block;color:#5f6f6b;margin-top:2px}" +
     ".tag{font-size:11px;background:#0f766e;color:#fff;border-radius:999px;padding:1px 7px;margin-right:6px}" +
     ".info{font-size:13px;line-height:1.6;background:#e6f4f2;border-radius:10px;padding:9px 11px;margin-top:8px}.info.w{background:#fef3c7;color:#78350f}" +
+    ".pv{margin-top:10px;font-size:12px;color:#5f6f6b}.pv summary{cursor:pointer}.pv p{line-height:1.7;margin:6px 0 0}" +
     ".err{color:#b91c1c;margin-top:8px;min-height:1em}.ok{text-align:center;padding:20px 6px}.ok .c{font-size:40px;color:#0f766e}.hide{display:none}";
 
   function el(tag, attrs, kids) {
@@ -68,7 +69,11 @@
     var phone = el("input", { inputmode: "tel", placeholder: "05xxxxxxxx" });
     var find = el("button", { cls: "go", type: "button", text: "ابحث عن طلبي" });
     var e1 = el("div", { cls: "err" });
-    [el("label", { text: "رقم الطلب" }), order, el("label", { text: "رقم الجوال المسجل في الطلب" }), phone, find, e1].forEach(function (n) { s1.appendChild(n); });
+    var pv = el("details", { cls: "pv" }, [el("summary", { text: "كيف نتعامل مع بياناتك؟" }), el("p", { text:
+      "ما نحفظ اسمك ولا رقم جوالك. رقمك نستخدمه بس عشان نتأكد إن الطلب لك، ونحفظ منه بصمة مشفّرة ما ترجع للرقم. " +
+      "نحفظ تفاصيل طلب الإرجاع (رقم الطلب، المنتج، السبب، اختيارك) عشان المتجر يعالجه، وتنحذف تلقائياً بعد سنتين. " +
+      "ما نبيع ولا نشارك بياناتك مع أحد. للاستفسار تواصل مع المتجر أو: mialghamdi707@gmail.com" })]);
+    [el("label", { text: "رقم الطلب" }), order, el("label", { text: "رقم الجوال المسجل في الطلب" }), phone, find, e1, pv].forEach(function (n) { s1.appendChild(n); });
 
     // step 2
     var s2 = el("div", { cls: "hide" });
