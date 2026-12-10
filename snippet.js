@@ -10,7 +10,8 @@
     no_items: "اختر منتج واحد على الأقل.",
     no_res: "اختر وش تفضل: استبدال أو رصيد أو استرجاع.",
     out_of_window: "انتهت مدة الإرجاع لهذا السبب. لو المنتج فيه عيب اختر «فيه عيب أو تلف».",
-    invalid_input: "فيه بيانات ناقصة."
+    invalid_input: "فيه بيانات ناقصة.",
+    challenge_failed: "انتهت صلاحية الجلسة، ابحث عن طلبك مرة ثانية."
   };
   var CSS = ":host{all:initial}*{box-sizing:border-box;font-family:inherit}" +
     ".btn{position:fixed;bottom:18px;left:18px;z-index:2147483000;background:#0f766e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 14px system-ui,Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}" +
@@ -37,6 +38,21 @@
     (kids || []).forEach(function (c) { e.appendChild(c); });
     return e;
   }
+  // Invisible anti-bot check: solve the server's small hash puzzle (well under a second).
+  function zeroBits(h) {
+    var n = 0;
+    for (var i = 0; i < h.length; i++) { if (h[i] === 0) { n += 8; continue; } n += Math.clz32(h[i]) - 24; break; }
+    return n;
+  }
+  async function solvePuzzle() {
+    var c = await post("/challenge", {});
+    var enc = new TextEncoder();
+    for (var n = 0; n < 5000000; n++) {
+      var h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(c.salt + ":" + n)));
+      if (zeroBits(h) >= c.bits) { c.nonce = n; return c; }
+    }
+    throw new Error("x");
+  }
   async function post(path, body) {
     var r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     var d = {};
@@ -57,6 +73,7 @@
     root.appendChild(el("style", { text: CSS }));
 
     var found = null;
+    var ticket = "";
     var btn = el("button", { cls: "btn", id: "bd-return-btn", type: "button", text: "استبدال واسترجاع" });
     var ov = el("div", { cls: "ov", role: "dialog", "aria-modal": "true" });
     var box = el("div", { cls: "box" });
@@ -130,8 +147,10 @@
     find.addEventListener("click", async function () {
       e1.textContent = ""; find.disabled = true;
       try {
-        var d = await post("/lookup", { store: store, order: order.value, phone: phone.value });
+        var pow = await solvePuzzle();
+        var d = await post("/lookup", { store: store, order: order.value, phone: phone.value, pow: pow });
         found = d;
+        ticket = d.ticket || "";
         bonusTag.textContent = "+" + d.bonus_percent + "% هدية";
         items.textContent = "";
         d.items.forEach(function (it) {
@@ -160,7 +179,7 @@
       if (!res) { e2.textContent = ERR.no_res; return; }
       send.disabled = true;
       try {
-        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, note: note.value });
+        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, note: note.value, ticket: ticket });
         s2.className = "hide"; s3.className = "ok";
         if (d.status === "approved") { t3.textContent = "تمت الموافقة على طلبك"; p3.textContent = "بيتواصل معك المتجر بخطوات إرسال المنتج."; }
         else { p3.textContent = "المتجر بيراجع طلبك ويرد عليك قريب."; }
