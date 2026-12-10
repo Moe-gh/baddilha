@@ -97,7 +97,7 @@ async function bootEmbedded() {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.session) throw new Error(d.error || "unauthorized");
+  if (!r.ok || !d.session) throw new Error((d.error || "unauthorized") + " " + r.status);
   auth = { session: d.session };
   document.body.classList.add("in-salla");
 }
@@ -177,7 +177,12 @@ async function decide(id, status) {
 (async () => {
   if (q.get("token")) {
     try { await bootEmbedded(); }
-    catch (e) { if (embedded) embedded.destroy(); $("err").textContent = "ما قدرنا نتحقق من حسابك في سلة. حدّث الصفحة."; return; }
+    catch (e) {
+      // Show the problem inside the Salla panel instead of closing the page.
+      $("err").textContent = "ما قدرنا نتحقق من حسابك في سلة. حدّث الصفحة. (" + (e && e.message || e) + ")";
+      if (embedded) { try { embedded.ready(); } catch (_) {} }
+      return;
+    }
   }
   await load();
   if (embedded) { embedded.ready(); try { embedded.page.setTitle("بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
