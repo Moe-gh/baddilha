@@ -33,6 +33,9 @@
   .ok { text-align:center; padding: 28px 18px; }
   .ok .big { font-size: 42px; }
   .hidden { display:none; }
+  .info { font-size:13px; line-height:1.6; background:var(--brand-soft); border-radius:10px; padding:10px 12px; margin-top:8px; }
+  .info.warn { background:#fef3c7; color:#78350f; }
+  .qty { width:70px !important; margin-right:auto; padding:6px !important; }
   footer { text-align:center; color:var(--muted); font-size:12px; margin-top: 24px; }
 </style>
 </head>
@@ -71,17 +74,18 @@
       <option value="wrong_item">وصلني منتج غلط</option>
       <option value="changed_mind">غيرت رأيي</option>
     </select>
+    <div class="info" id="reasonInfo"></div>
 
     <label>وش تفضل؟</label>
-    <label class="opt"><input type="radio" name="res" value="exchange" checked>
+    <label class="opt"><input type="radio" name="res" value="exchange">
       <b>استبدال</b><span class="tag">الأسرع</span>
       <small>نرسل لك المقاس أو المنتج اللي تبغاه بدال القديم.</small></label>
     <label class="opt"><input type="radio" name="res" value="credit">
       <b>رصيد في المتجر</b><span class="tag" id="bonusTag">+10% هدية</span>
-      <small>رصيد تستخدمه بأي وقت، ومعه هدية فوقه.</small></label>
+      <small>اختياري: رصيد تستخدمه بأي وقت، ومعه هدية فوقه.</small></label>
     <label class="opt"><input type="radio" name="res" value="refund">
       <b>استرجاع المبلغ</b>
-      <small>يرجع لك المبلغ بنفس طريقة الدفع بعد استلام المنتج وفحصه.</small></label>
+      <small>حقك دائماً: يرجع لك المبلغ بنفس طريقة الدفع خلال 14 يوم من طلبك.</small></label>
 
     <label for="note">ملاحظة (اختياري)</label>
     <textarea id="note" maxlength="500" placeholder="مثال: أبغى المقاس الأكبر"></textarea>
@@ -110,8 +114,28 @@ const ERR = {
   too_many: "محاولات كثيرة، جرب بعد شوي.",
   no_items: "اختر منتج واحد على الأقل.",
   invalid_input: "فيه بيانات ناقصة.",
+  out_of_window: "انتهت مدة الإرجاع لهذا السبب. لو المنتج فيه عيب اختر «فيه عيب أو تلف».",
+  no_resolution: "اختر وش تفضل: استبدال أو رصيد أو استرجاع.",
 };
 const errText = (e) => ERR[e] || "صار خطأ، جرب مرة ثانية.";
+const STORE_FAULT = ["defect", "not_as_described", "wrong_item"];
+let found = null;
+
+function showReasonInfo() {
+  const box = $("reasonInfo");
+  if (!found) return;
+  if (STORE_FAULT.includes($("reason").value)) {
+    box.className = found.in_warranty ? "info" : "info warn";
+    box.textContent = found.in_warranty
+      ? "المشكلة من المتجر، فما عليك أي تكلفة (لا شحن ولا رسوم)، ومشمول بالضمان."
+      : "الطلب أقدم من مدة الضمان (سنتين).";
+  } else {
+    box.className = found.in_window ? "info" : "info warn";
+    box.textContent = found.in_window
+      ? `لك حق الإرجاع خلال ${found.window_days} أيام من استلام الطلب بدون ذكر سبب، بشرط ما يكون المنتج مستخدم. تكلفة شحن الإرجاع عليك إلا إذا المتجر يتحملها.`
+      : "انتهت مدة الإرجاع لتغيير الرأي. لو فيه عيب أو وصلك غلط، اختر السبب الصحيح.";
+  }
+}
 
 async function post(path, body) {
   const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -127,6 +151,7 @@ $("findBtn").onclick = async () => {
   $("findBtn").disabled = true;
   try {
     const d = await post("/lookup", { store, order: $("order").value, phone: $("phone").value });
+    found = d;
     if (d.store_name) $("storeName").textContent = d.store_name;
     $("orderRef").textContent = d.order_ref;
     $("bonusTag").textContent = `+${d.bonus_percent}% هدية`;
@@ -137,23 +162,37 @@ $("findBtn").onclick = async () => {
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = it.name; cb.checked = d.items.length === 1;
       const img = document.createElement("img"); img.src = it.thumbnail || ""; img.alt = "";
       const t = document.createElement("span"); t.textContent = it.name;
-      row.append(cb, img, t); box.append(row);
+      row.append(cb, img, t);
+      if (it.quantity > 1) {
+        const q = document.createElement("input"); q.type = "number"; q.className = "qty";
+        q.min = 1; q.max = it.quantity; q.value = 1; q.setAttribute("aria-label", "الكمية");
+        q.onclick = (ev) => ev.stopPropagation();
+        row.append(q);
+      }
+      box.append(row);
     });
-    if (!d.in_window) $("err2").textContent = "تنبيه: الطلب أقدم من مدة الإرجاع في سياسة المتجر، وممكن ينرفض.";
+    showReasonInfo();
     $("step1").classList.add("hidden"); $("step2").classList.remove("hidden");
   } catch (e) { $("err1").textContent = errText(e.message); }
   $("findBtn").disabled = false;
 };
 
+$("reason").onchange = showReasonInfo;
+
 $("sendBtn").onclick = async () => {
   $("err2").textContent = "";
-  const items = [...document.querySelectorAll("#items input:checked")].map((x) => x.value);
+  const items = [...document.querySelectorAll("#items input[type=checkbox]:checked")].map((x) => {
+    const q = x.parentElement.querySelector(".qty");
+    return { name: x.value, qty: q ? Number(q.value) || 1 : 1 };
+  });
   if (!items.length) { $("err2").textContent = errText("no_items"); return; }
+  const res = document.querySelector("input[name=res]:checked");
+  if (!res) { $("err2").textContent = errText("no_resolution"); return; }
   $("sendBtn").disabled = true;
   try {
     const d = await post("/create", {
       store, order: $("order").value, phone: $("phone").value, items,
-      reason: $("reason").value, resolution: document.querySelector("input[name=res]:checked").value,
+      reason: $("reason").value, resolution: res.value,
       note: $("note").value,
     });
     $("step2").classList.add("hidden"); $("step3").classList.remove("hidden");
