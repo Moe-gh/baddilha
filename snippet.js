@@ -113,7 +113,7 @@
       opt("credit", "رصيد في المتجر", "اختياري: رصيد تستخدمه بأي وقت، ومعه هدية فوقه.", bonusTag),
       opt("refund", "استرجاع المبلغ", "حقك دائماً: يرجع لك المبلغ بنفس طريقة الدفع خلال 14 يوم من طلبك.")
     ]);
-    var note = el("textarea", { maxlength: "500", placeholder: "ملاحظة (اختياري)" });
+    var note = el("textarea", { maxlength: "500", placeholder: "ملاحظة (اختياري). لا تكتب رقم جوالك أو أي بيانات شخصية" });
     var send = el("button", { cls: "go", type: "button", text: "أرسل الطلب" });
     var e2 = el("div", { cls: "err" });
     [el("label", { text: "وش المنتج اللي تبغى ترجعه أو تبدله؟" }), items, el("label", { text: "السبب" }), reason, info,
