@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التاجر | بدلها</title>
+<style>
+  :root { --ink:#16302b; --muted:#5f6f6b; --line:#dfe7e4; --bg:#f5f8f7; --brand:#0f766e; --low:#15803d; --med:#b45309; --high:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 960px; margin:0 auto; padding: 24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:14px; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat .n { font-size:24px; font-weight:700; }
+  .stat .l { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .bar { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; }
+  .bar span:first-child { width:120px; }
+  .bar i { display:block; height:8px; background:var(--brand); border-radius:4px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; }
+  th, td { padding:10px; text-align:right; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef4f2; font-size:13px; }
+  .risk { font-weight:700; }
+  .risk.low { color:var(--low); } .risk.medium { color:var(--med); } .risk.high { color:var(--high); }
+  .note { color:var(--muted); font-size:12px; }
+  .act button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px; cursor:pointer; font:inherit; font-size:13px; margin:2px; }
+  .act button.ok { border-color:var(--brand); color:var(--brand); }
+  .err { color:var(--high); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">لوحة الاستبدال والاسترجاع</h1>
+  <p class="sub">بدلها: كل طلبات الإرجاع في مكان واحد، مع درجة خطورة لكل طلب.</p>
+  <p class="err" id="err"></p>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">كل الطلبات</div></div>
+    <div class="stat"><div class="n" id="sPending">0</div><div class="l">تنتظر قرارك</div></div>
+    <div class="stat"><div class="n" id="sSaved">0%</div><div class="l">طلبات تحولت لاستبدال أو رصيد</div></div>
+    <div class="stat"><div class="n" id="sRisk">0</div><div class="l">طلبات خطورتها عالية</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>ليش منتجاتك ترجع؟</h2><div id="byReason"></div></div>
+    <div class="card"><h2>أكثر المنتجات رجوعاً</h2><div id="byProduct"></div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>يبغى</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script>
+const API = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api/dash";
+// The key lives in the URL fragment so it is never sent to any server log.
+const p = new URLSearchParams(location.hash.slice(1));
+const auth = { store: p.get("s"), key: p.get("k") };
+const $ = (id) => document.getElementById(id);
+const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو تلف", not_as_described:"مو مثل الوصف", wrong_item:"منتج غلط", changed_mind:"غير رأيه" };
+const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
+const STATUS = { pending:"ينتظر", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل" };
+const RISK = { low:"منخفضة", medium:"متوسطة", high:"عالية" };
+
+async function post(path, body) {
+  const r = await fetch(API + path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "server_error");
+  return d;
+}
+
+function bars(el, obj, labels) {
+  el.innerHTML = "";
+  const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const max = Math.max(1, ...entries.map((e) => e[1]));
+  if (!entries.length) { el.textContent = "ما فيه بيانات بعد."; return; }
+  for (const [k, v] of entries) {
+    const row = document.createElement("div"); row.className = "bar";
+    const name = document.createElement("span"); name.textContent = labels ? (labels[k] || k) : k;
+    const b = document.createElement("i"); b.style.width = `${(v / max) * 60}%`;
+    const n = document.createElement("span"); n.textContent = v;
+    row.append(name, b, n); el.append(row);
+  }
+}
+
+async function load() {
+  try {
+    const d = await post("/list", {});
+    if (d.store_name) $("title").textContent = `لوحة ${d.store_name}`;
+    const rows = d.returns;
+    $("sTotal").textContent = rows.length;
+    $("sPending").textContent = rows.filter((r) => r.status === "pending").length;
+    const kept = rows.filter((r) => r.resolution !== "refund").length;
+    $("sSaved").textContent = rows.length ? Math.round((kept / rows.length) * 100) + "%" : "0%";
+    $("sRisk").textContent = rows.filter((r) => r.risk === "high").length;
+    bars($("byReason"), d.report.byReason, REASON);
+    bars($("byProduct"), d.report.byProduct);
+    const tb = $("rows"); tb.innerHTML = "";
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      const cell = (txt, cls) => { const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td); return td; };
+      cell(`#${r.order_ref}`);
+      cell((r.items || []).map((i) => i.name).join("، "));
+      const why = cell(REASON[r.reason] || r.reason);
+      if (r.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = r.note; why.append(n); }
+      cell(RES[r.resolution]);
+      const rk = cell(RISK[r.risk], `risk ${r.risk}`);
+      if (r.risk_notes) { const n = document.createElement("div"); n.className = "note"; n.textContent = r.risk_notes; rk.append(n); }
+      cell(STATUS[r.status]);
+      const act = cell("", "act");
+      const btn = (label, status, cls) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.onclick = () => decide(r.id, status); act.append(b); };
+      if (r.status === "pending") { btn("قبول", "approved", "ok"); btn("رفض", "rejected"); }
+      if (r.status === "approved") btn("تم الاستلام", "completed", "ok");
+      tb.append(tr);
+    }
+  } catch (e) {
+    $("err").textContent = e.message === "unauthorized" ? "رابط اللوحة غير صحيح." : "صار خطأ في التحميل.";
+  }
+}
+async function decide(id, status) {
+  try { await post("/decide", { id, status }); load(); } catch { $("err").textContent = "ما قدرنا نحفظ القرار."; }
+}
+load();
+</script>
+</body>
+</html>
