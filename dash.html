@@ -64,6 +64,12 @@
   .ph img { width:52px; height:52px; object-fit:cover; border-radius:6px; border:1px solid var(--line); display:block; }
   .item + .item { margin-top:10px; }
   .item img { width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--line); display:block; margin-bottom:4px; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  .tools button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 13px; font:inherit; font-size:13px; cursor:pointer; }
+  .tools button[aria-pressed=true] { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .tools input { flex:1 1 200px; min-width:0; padding:8px 11px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; background:#fff; color:inherit; }
+  .tools #xls { border-radius:8px; border-color:var(--brand); color:var(--brand); font-weight:600; }
+  .tools button:disabled { opacity:.6; cursor:default; }
   .confirm input[type=number] { width:120px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; }
   .done { font-size:12px; color:var(--low); margin-top:4px; }
   .more { display:block; margin:12px auto 0; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 18px; font:inherit; cursor:pointer; }
@@ -113,6 +119,12 @@
     <p style="margin:8px 0 0"><button type="button" class="save" id="cfgSave">حفظ</button><span class="saved" id="cfgMsg"></span></p>
   </details>
 
+  <div class="tools">
+    <span id="tabs" role="group" aria-label="حالة الطلب" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+    <input type="search" id="find" maxlength="40" placeholder="ابحث برقم الطلب أو رقم المتابعة" aria-label="ابحث برقم الطلب أو رقم المتابعة">
+    <button type="button" id="xls">تحميل Excel</button>
+    <span class="err" id="xlsMsg" role="status"></span>
+  </div>
   <div class="wrap"><table>
     <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>يبغى</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
@@ -261,7 +273,9 @@ async function load() {
     else { lockedCard($("byReason"), "متوفر في الباقة الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقة الأساسية والاحترافية."); }
     showCfg(d.notifications);
     if (embedded) { try { embedded.page.setTitle(t.pending ? `بدلها (${t.pending})` : "بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
-    shown = d.returns; draw(d.more);
+    showTabs(t.pending || 0);
+    if (view.filter || view.search) await fetchRows();
+    else { turn++; shown = d.returns; draw(d.more); }
   } catch (e) { failed(e); }
 }
 function failed(e) {
@@ -269,17 +283,85 @@ function failed(e) {
 }
 $("more").onclick = async () => {
   $("more").disabled = true;
-  try { const d = await post("/list", { before: oldest }); shown = shown.concat(d.returns); draw(d.more); }
+  try { const mine = turn, d = await post("/list", { ...view, before: oldest }); if (mine === turn) { shown = shown.concat(d.returns); draw(d.more); } }
   catch (e) { failed(e); }
   $("more").disabled = false;
+};
+// Status tabs and search. The server does the filtering, so old requests are found too.
+const view = { filter: "", search: "" };
+let turn = 0;
+function showTabs(pending) {
+  $("tabs").textContent = "";
+  for (const [k, name] of [["", "الكل"], ["pending", "تنتظر قرارك" + (pending ? ` (${pending})` : "")], ["approved", "مقبولة"], ["completed", "مكتملة"], ["rejected", "مرفوضة"]]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(view.filter === k));
+    b.onclick = () => { view.filter = k; showTabs(pending); fetchRows(); };
+    $("tabs").append(b);
+  }
+}
+async function fetchRows() {
+  const mine = ++turn;
+  try { const d = await post("/list", { ...view }); if (mine !== turn) return; $("err").textContent = ""; shown = d.returns; draw(d.more); }
+  catch (e) { if (mine === turn) failed(e); }
+}
+let typing = 0;
+$("find").oninput = () => { clearTimeout(typing); typing = setTimeout(() => { const s = $("find").value.trim(); if (s !== view.search) { view.search = s; fetchRows(); } }, 400); };
+
+// Excel file built here in the browser: an .xlsx is a zip of small XML files.
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const head = (sig, fields) => { const v = new DataView(new ArrayBuffer(4 + fields.reduce((t, f) => t + f[0], 0))); v.setUint32(0, sig, true); let o = 4; for (const [n, x] of fields) { n === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true); o += n; } return new Uint8Array(v.buffer); };
+  for (const [name, text] of files) {
+    const n = enc.encode(name), d = enc.encode(text); let c = 0xffffffff;
+    for (const x of d) c = table[(c ^ x) & 255] ^ (c >>> 8);
+    c = (c ^ 0xffffffff) >>> 0;
+    const same = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]];
+    const h = head(0x04034b50, same);
+    dir.push(head(0x02014b50, [[2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), n);
+    parts.push(h, n, d); at += h.length + n.length + d.length;
+  }
+  const size = dir.reduce((t, x) => t + x.length, 0);
+  return new Blob([...parts, ...dir, head(0x06054b50, [[2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0]])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xlsx(rows, widths) {
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/relationships", T = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const esc = (s) => String(s).replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Text is stored as text, so nothing a customer typed can run as a formula.
+  const cell = (v, r) => v === null || v === undefined || v === "" ? "<c/>" : typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${r ? "" : ' s="1"'}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  return zip([
+    ["[Content_Types].xml", `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`],
+    ["_rels/.rels", `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="الطلبات" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", `${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ["xl/worksheets/sheet1.xml", `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, n) => `<row>${r.map((v) => cell(v, n)).join("")}</row>`).join("")}</sheetData></worksheet>`],
+  ]);
+}
+$("xls").onclick = async () => {
+  const b = $("xls"), day = (d) => d ? new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }) : "";
+  b.disabled = true; b.textContent = "نجهز الملف…"; $("xlsMsg").textContent = "";
+  try {
+    const d = await post("/export", { ...view });
+    if (!d.rows.length) $("xlsMsg").textContent = "ما فيه طلبات تنحفظ في الملف.";
+    else {
+      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["يبغى", 14], ["البديل المطلوب", 26], ["القيمة (ريال)", 13], ["الحالة", 10], ["تاريخ القرار", 12], ["رجع للعميل (ريال)", 17], ["رصيد للعميل (ريال)", 18], ["ملاحظة العميل", 32], ["ملاحظتك", 32]];
+      const num = (x) => x === null || x === undefined ? "" : Number(x);
+      const rows = d.rows.map((r) => [r.order_ref, r.ref, day(r.created_at), r.items.map((i) => label(i)).join("، "), r.items.reduce((t, i) => t + i.quantity, 0), REASON[r.reason] || r.reason, RES[r.resolution] || r.resolution, r.wanted, num(r.value), STATUS[r.status] || r.status, day(r.decided_at), num(r.refunded), num(r.credited), r.note, r.merchant_note]);
+      const a = document.createElement("a"), url = URL.createObjectURL(xlsx([cols.map((c) => c[0]), ...rows], cols.map((c) => c[1])));
+      a.href = url; a.download = `baddilha-${day(Date.now())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      if (d.capped) $("xlsMsg").textContent = "الملف فيه أحدث 10 آلاف طلب.";
+    }
+  } catch (e) { $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر دقايق." : "ما قدرنا نجهز الملف، جرّب مرة ثانية."; }
+  b.disabled = false; b.textContent = "تحميل Excel";
 };
 function draw(more) {
   // The server sends open requests first; pages continue from the oldest closed one shown.
   const closed = shown.filter((r) => r.status === "rejected" || r.status === "completed");
-  oldest = closed.length ? closed[closed.length - 1].created_at : null;
+  if (view.filter || view.search) oldest = shown.length ? shown[shown.length - 1].created_at : null;
+  else oldest = closed.length ? closed[closed.length - 1].created_at : null;
   $("more").hidden = !more;
   const tb = $("rows"); tb.innerHTML = "";
-  if (!shown.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.className = "note"; td.textContent = "ما فيه طلبات إرجاع بعد."; tr.append(td); tb.append(tr); }
+  if (!shown.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.className = "note"; td.textContent = view.filter || view.search ? "ما لقينا طلبات بهذا الاختيار." : "ما فيه طلبات إرجاع بعد."; tr.append(td); tb.append(tr); }
   const order = { pending: 0, approved: 1, rejected: 2, completed: 2 };
   const rows = [...shown].sort((a, b) => (order[a.status] - order[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
   for (const r of rows) tb.append(rowOf(r));

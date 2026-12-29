@@ -18,6 +18,8 @@
     order_not_ready: "الطلب لسا ما وصلك. بعد ما تستلمه تقدر تطلب الإرجاع من هنا.",
     order_closed: "هذا الطلب ملغي أو مسترجع، فما ينطلب له إرجاع. لو عندك استفسار تواصل مع المتجر.",
     wanted_required: "اكتب المقاس أو المنتج اللي تبغاه بداله.",
+    pick_required: "اختر اللي تبغاه بدال كل منتج.",
+    variant_out: "اللي اخترته خلص قبل شوي. اختر غيره من القائمة.",
     photo_required: "أرفق صورة توضح المشكلة عشان المتجر يقدر يراجع طلبك.",
     bad_photo: "ما قدرنا نقرأ الصورة. جرب صورة ثانية."
   };
@@ -38,7 +40,7 @@
     ".pv{margin-top:10px;font-size:12px;color:#5f6f6b}.pv summary{cursor:pointer}.pv p{line-height:1.7;margin:6px 0 0}" +
     ".tr{border:1px solid #dfe7e4;border-radius:12px;padding:10px 12px;margin-top:8px;line-height:1.7}.tr .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5f6f6b}" +
     ".st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}.st.p{background:#fef3c7;color:#78350f}.st.a{background:#dcfce7;color:#166534}.st.r{background:#fee2e2;color:#991b1b}.st.c{background:#e0e7ff;color:#3730a3}" +
-    ".tr .m{font-size:13px;background:#f5f8f7;border-radius:8px;padding:7px 9px;margin-top:6px;white-space:pre-line}.it.off{opacity:.55}.it.off small{color:#b45309}.sec{font-weight:700;margin:4px 0 0}" +
+    ".tr .m{font-size:13px;background:#f5f8f7;border-radius:8px;padding:7px 9px;margin-top:6px;white-space:pre-line}.it.off{opacity:.55}.it.off small{color:#b45309}.pk{margin-bottom:8px}.pk small{display:block;color:#5f6f6b;margin-bottom:4px}.sec{font-weight:700;margin:4px 0 0}" +
     ".back{background:none;border:0;color:#0f766e;font:inherit;font-weight:600;cursor:pointer;padding:0;margin-bottom:6px}.ph{display:flex;gap:8px;flex-wrap:wrap}.ph span{position:relative}.ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border:0;border-radius:50%;background:#16302b;color:#fff;cursor:pointer;line-height:1}.lnk{color:#0f766e;font-weight:600}.err{color:#b91c1c;margin-top:8px;min-height:1em}.ok{text-align:center;padding:20px 6px}.ok .c{font-size:40px;color:#0f766e}.hide{display:none}";
 
   function el(tag, attrs, kids) {
@@ -156,7 +158,10 @@
       opt("refund", "استرجاع المبلغ", "حقك دائماً: يرجع لك المبلغ بنفس طريقة الدفع خلال 14 يوم من طلبك.")
     ]);
     var wanted = el("input", { maxlength: "200", placeholder: "مثال: نفس القميص مقاس L" });
-    var wantedBox = el("div", { cls: "hide" }, [el("label", { text: "وش تبغى بداله؟" }), wanted]);
+    var picks = el("div");
+    var typedBox = el("div", null, [el("small", { cls: "pv", text: "اكتب اللي تبغاه:" }), wanted]);
+    var wantedBox = el("div", { cls: "hide" }, [el("label", { text: "وش تبغى بداله؟" }), picks, typedBox]);
+    var choices = {}, turn = 0; // choices: item id -> sizes/colours the store has for that product
     var photos = [];
     var pick = el("input", { type: "file", accept: "image/*", multiple: "" });
     var thumbs = el("div", { cls: "ph" });
@@ -237,13 +242,58 @@
       }
       pick.value = ""; showThumbs();
     });
-    opts.addEventListener("change", function () {
-      var r = opts.querySelector("input:checked");
-      wantedBox.className = r && r.value === "exchange" ? "" : "hide";
-    });
+    function isExchange() { var r = opts.querySelector("input:checked"); return !!r && r.value === "exchange"; }
+    // The free-text box shows only when something has no list, or the customer wants something else.
+    function showTyped() {
+      var all = Array.prototype.slice.call(picks.querySelectorAll("select"));
+      var need = !all.length || picks.getAttribute("data-rest") === "1" || all.some(function (s) { return s.value === "other"; });
+      typedBox.className = need ? "" : "hide";
+    }
+    // For an exchange, list what each checked product comes in; sold-out ones can't be picked.
+    async function showPicks() {
+      wantedBox.className = isExchange() ? "" : "hide";
+      if (!isExchange()) return;
+      var mine = ++turn, rows = [], old = {};
+      items.querySelectorAll(".it input[type=checkbox]").forEach(function (cb) {
+        if (cb.checked && !cb.disabled) rows.push(found.items.filter(function (i) { return i.id === cb.value; })[0]);
+      });
+      picks.querySelectorAll("select").forEach(function (s) { old[s.getAttribute("data-id")] = s.value; });
+      var need = rows.filter(function (i) { return i.options && !choices[i.id]; }).map(function (i) { return i.id; });
+      if (need.length) {
+        picks.textContent = "نجيب لك المتوفر…"; typedBox.className = "hide"; send.disabled = true;
+        var d = {};
+        try { d = (await post("/options", { store: store, order: order.value, phone: phone.value, ticket: ticket, items: need })).options || {}; } catch (e) { d = {}; }
+        if (mine !== turn) return;
+        need.forEach(function (id) { choices[id] = d[id] || []; });
+        send.disabled = false;
+      }
+      picks.textContent = "";
+      var rest = !rows.length;
+      rows.forEach(function (i) {
+        var list = choices[i.id] || [];
+        if (!list.length) { rest = true; return; }
+        var s = el("select", { "data-id": i.id, "aria-label": "البديل عن " + label({ name: i.name, options: i.options }) });
+        s.appendChild(el("option", { value: "", text: "اختر" }));
+        list.forEach(function (v) {
+          var o = el("option", { value: String(v.id), text: v.name + (v.available ? "" : " (خلصان)") });
+          if (!v.available) o.disabled = true;
+          s.appendChild(o);
+        });
+        s.appendChild(el("option", { value: "other", text: "منتج ثاني (اكتبه)" }));
+        var was = old[i.id];
+        if (was && Array.prototype.some.call(s.options, function (o) { return o.value === was && !o.disabled; })) s.value = was;
+        s.addEventListener("change", showTyped);
+        picks.appendChild(el("div", { cls: "pk" }, [el("small", { text: "بدال " + label({ name: i.name, options: i.options }) }), s]));
+      });
+      picks.setAttribute("data-rest", rest ? "1" : "");
+      showTyped();
+    }
+    opts.addEventListener("change", showPicks);
+    items.addEventListener("change", showPicks);
     // Back to the search step, with the form emptied; the order and phone stay typed.
     function restart() {
       photos = []; showThumbs(); note.value = ""; wanted.value = ""; wantedBox.className = "hide";
+      turn++; choices = {}; picks.textContent = ""; send.disabled = false;
       opts.querySelectorAll("input").forEach(function (x) { x.checked = false; });
       e1.textContent = ""; e2.textContent = ""; found = null; ticket = "";
       s3.className = "ok hide"; s2.className = "hide"; s1.className = "";
@@ -310,7 +360,16 @@
       if (!chosen.length) { e2.textContent = ERR.no_items; return; }
       var res = opts.querySelector("input:checked");
       if (!res) { e2.textContent = ERR.no_res; return; }
-      if (res.value === "exchange" && !wanted.value.trim()) { e2.textContent = ERR.wanted_required; return; }
+      var swaps = [], other = "";
+      if (res.value === "exchange") {
+        var sel = Array.prototype.slice.call(picks.querySelectorAll("select"));
+        if (sel.some(function (s) { return !s.value; })) { e2.textContent = ERR.pick_required; return; }
+        swaps = sel.filter(function (s) { return s.value !== "other"; }).map(function (s) { return { id: s.getAttribute("data-id"), variant: Number(s.value) }; });
+        if (typedBox.className !== "hide") {
+          other = wanted.value.trim();
+          if (!other) { e2.textContent = ERR.wanted_required; return; }
+        }
+      }
       if (FAULT.indexOf(reason.value) >= 0 && found.require_photos && !photos.length) { e2.textContent = ERR.photo_required; return; }
       send.disabled = true;
       try {
@@ -320,7 +379,7 @@
           photos[n].id = (await post("/photo", { store: store, order: order.value, phone: phone.value, ticket: ticket, data: photos[n].data.split(",")[1] })).id;
         }
         send.textContent = "نرسل طلبك…";
-        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, wanted: wanted.value, photos: photos.map(function (p) { return p.id; }), note: note.value, ticket: ticket });
+        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, wanted: other, picks: swaps, photos: photos.map(function (p) { return p.id; }), note: note.value, ticket: ticket });
         s2.className = "hide"; s3.className = "ok";
         var byMail = d.notifies ? " ونرسلها لإيميلك المسجل في المتجر." : ".";
         if (d.status === "approved") { t3.textContent = "تمت الموافقة على طلبك"; p3.textContent = "خطوات إرسال المنتج تلقاها في متابعة الطلب" + byMail; }
@@ -328,6 +387,7 @@
         r3.textContent = d.ref ? "رقم المتابعة: " + d.ref + ". تقدر تتابع طلبك من نفس الزر برقم طلبك وجوالك." : "";
       } catch (e) {
         if (e.message === "challenge_failed") { restart(); e1.textContent = ERR.challenge_failed; }
+        else if (e.message === "variant_out") { choices = {}; await showPicks(); e2.textContent = ERR.variant_out; }
         else e2.textContent = ERR[e.message] || "صار خطأ، جرب مرة ثانية.";
       }
       send.disabled = false; send.textContent = "أرسل الطلب";
