@@ -52,6 +52,19 @@
   .rate span { flex:1 1 220px; }
   .rate a { background:var(--brand); color:#fff; text-decoration:none; border-radius:8px; padding:6px 14px; font-weight:600; }
   .rate button { background:none; border:0; color:var(--muted); cursor:pointer; font:inherit; }
+  tr.pend td:first-child { box-shadow: inset -3px 0 0 var(--med); }
+  tr.confirm td { background:#f7faf9; }
+  .confirm textarea, .cfg textarea { width:100%; min-height:64px; padding:9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; }
+  .confirm .row { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap; }
+  .confirm .row button, .cfg button.save { border:0; background:var(--brand); color:#fff; border-radius:8px; padding:7px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  .confirm .row button.cancel { background:none; color:var(--muted); }
+  .confirm .row button.danger { background:var(--high); }
+  .mnote { margin-top:4px; font-size:12px; color:var(--ink); background:#eef4f2; border-radius:6px; padding:3px 6px; }
+  .cfg { margin-bottom:16px; }
+  .cfg label.chk { display:flex; gap:8px; align-items:flex-start; margin:8px 0; font-size:14px; }
+  .cfg .hint { color:var(--muted); font-size:13px; margin:4px 0 8px; }
+  .cfg .warn { color:var(--med); font-size:13px; margin:0 0 8px; }
+  .cfg .saved { color:var(--low); font-size:13px; margin-right:8px; }
 </style>
 </head>
 <body>
@@ -79,6 +92,17 @@
     <div class="card"><h2>أكثر المنتجات رجوعاً</h2><div id="byProduct"></div></div>
   </div>
 
+  <details class="card cfg" id="cfg">
+    <summary style="cursor:pointer;font-weight:700">التنبيهات وتعليمات الإرجاع</summary>
+    <p class="warn" id="cfgWarn" hidden>إرسال الإيميلات يتفعّل قريباً. جهّز إعداداتك الحين وتشتغل تلقائياً.</p>
+    <label class="chk"><input type="checkbox" id="nMerchant"> <span>إيميل لي عند كل طلب إرجاع جديد <span class="hint" id="nMail"></span></span></label>
+    <label class="chk"><input type="checkbox" id="nCustomer"> <span>إيميل للعميل لما يوصل طلبه، ولما تقبله أو ترفضه أو يكتمل</span></label>
+    <h2 style="font-size:14px;margin:14px 0 4px">تعليمات إرسال المنتج للعميل</h2>
+    <p class="hint">تظهر للعميل لما تقبل طلبه: في متابعة الطلب داخل متجرك وفي الإيميل. مثل: كيف يغلّف المنتج، وعنوان الإرجاع، وشركة الشحن.</p>
+    <textarea id="instr" maxlength="800" placeholder="مثال: غلّف المنتج بكيسه الأصلي وأرسله مع سمسا على عنوان: ..."></textarea>
+    <p style="margin:8px 0 0"><button type="button" class="save" id="cfgSave">حفظ</button><span class="saved" id="cfgMsg"></span></p>
+  </details>
+
   <table>
     <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>يبغى</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
@@ -88,6 +112,7 @@
     <div style="font-size:14px;line-height:1.9;color:#16302b">
       <p><b>نحفظ أقل شي ممكن.</b> طلباتك ومنتجاتك وعملاؤك تبقى في سلة، ونقرأ الطلب منها لحظة طلب الإرجاع فقط.</p>
       <p><b>اللي نحفظه:</b> تفاصيل طلب الإرجاع (رقم الطلب، المنتجات وكمياتها وقيمتها، السبب، ملاحظة العميل، الخيار المطلوب، وقرارك)، ورقم متجرك واسمه ومفاتيح الربط وإعداداتك. ما نحفظ اسم العميل ولا رقمه، نحفظ بصمة مشفّرة باتجاه واحد من الرقم لكشف الإرجاع المتكرر فقط.</p>
+      <p><b>الإيميلات:</b> لو فعّلت التنبيهات، نرسل لك إيميل على إيميل متجرك في سلة، ونرسل للعميل تحديثات طلبه على إيميله المسجل في طلبه. نقرأ إيميل العميل من سلة وقت الإرسال وما نحفظه.</p>
       <p><b>مين يشوفها:</b> أنت تشوف طلبات متجرك فقط. البيانات مستضافة على خوادم Supabase في فرانكفورت بألمانيا (الاتحاد الأوروبي)، وما نبيع أو نشارك أي بيانات للتسويق.</p>
       <p><b>مدة الحفظ:</b> سجلات الإرجاع سنتين (مدة الضمان) ثم تنحذف تلقائياً. لو حذفت التطبيق نحذف مفاتيح الربط فوراً وباقي بياناتك بعد 90 يوم. السجلات التقنية تنحذف بعد 90 يوم.</p>
       <p><b>الحماية:</b> اتصال مشفّر، قاعدة بيانات مقفلة لا يصلها إلا خادم التطبيق، دخول اللوحة بتحقق سلة، وحدود لعدد المحاولات.</p>
@@ -212,9 +237,15 @@ async function load() {
     $("sMoney").textContent = Math.round(d.report.saved || 0).toLocaleString("ar-SA");
     if (f.report) { bars($("byReason"), d.report.byReason, REASON); bars($("byProduct"), d.report.byProduct); }
     else { lockedCard($("byReason"), "متوفر في الباقة الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقة الأساسية والاحترافية."); }
+    showCfg(d.notifications);
+    const pending = rows.filter((r) => r.status === "pending").length;
+    if (embedded) { try { embedded.page.setTitle(pending ? `بدلها (${pending})` : "بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
+    const order = { pending: 0, approved: 1, rejected: 2, completed: 2 };
+    rows.sort((a, b) => (order[a.status] - order[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
     const tb = $("rows"); tb.innerHTML = "";
     for (const r of rows) {
       const tr = document.createElement("tr");
+      if (r.status === "pending") tr.className = "pend";
       const cell = (txt, cls) => { const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td); return td; };
       cell(`#${r.order_ref}`);
       cell((r.items || []).map((i) => i.name).join("، "));
@@ -231,9 +262,10 @@ async function load() {
       }
       const rk = f.risk ? cell(RISK[r.risk], `risk ${r.risk}`) : cell("في الاحترافية", "locked");
       if (r.risk_notes) { const n = document.createElement("div"); n.className = "note"; n.textContent = r.risk_notes; rk.append(n); }
-      cell(STATUS[r.status]);
+      const stc = cell(STATUS[r.status]);
+      if (r.merchant_note) { const n = document.createElement("div"); n.className = "mnote"; n.textContent = "ملاحظتك: " + r.merchant_note; stc.append(n); }
       const act = cell("", "act");
-      const btn = (label, status, cls) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.onclick = () => decide(r.id, status); act.append(b); };
+      const btn = (label, status, cls) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls; b.onclick = () => askDecide(tr, r, status, label); act.append(b); };
       if (r.status === "pending") { btn("قبول", "approved", "ok"); btn("رفض", "rejected"); }
       if (r.status === "approved") { btn("تم الاستلام", "completed", "ok"); btn("رفض", "rejected"); }
       tb.append(tr);
@@ -242,8 +274,48 @@ async function load() {
     $("err").textContent = e.message === "unauthorized" ? "رابط اللوحة غير صحيح." : "صار خطأ في التحميل.";
   }
 }
-async function decide(id, status) {
-  try { await post("/decide", { id, status }); load(); } catch { $("err").textContent = "ما قدرنا نحفظ القرار."; }
+let notif = null;
+function showCfg(n) {
+  if (!n) return;
+  notif = n;
+  $("cfgWarn").hidden = !!n.email_ready;
+  $("nMerchant").checked = n.notify_merchant;
+  $("nCustomer").checked = n.notify_customer;
+  $("nMail").textContent = n.contact_email ? `(على ${n.contact_email})` : "(ما لقينا إيميل لمتجرك في سلة، أضفه من إعدادات المتجر)";
+  if (document.activeElement !== $("instr")) $("instr").value = n.return_instructions || "";
+}
+$("cfgSave").onclick = async () => {
+  $("cfgMsg").textContent = "";
+  try {
+    await post("/settings", { notify_merchant: $("nMerchant").checked, notify_customer: $("nCustomer").checked, return_instructions: $("instr").value });
+    $("cfgMsg").textContent = "انحفظ";
+  } catch { $("cfgMsg").textContent = "ما انحفظ، جرّب مرة ثانية."; }
+};
+// A decision opens a small confirm row with an optional note to the customer.
+function askDecide(tr, r, status, label) {
+  const open = tr.nextElementSibling;
+  if (open && open.classList.contains("confirm")) open.remove();
+  const row = document.createElement("tr"); row.className = "confirm";
+  const td = document.createElement("td"); td.colSpan = 7; row.append(td);
+  const t = document.createElement("div"); t.style.fontWeight = "700";
+  t.textContent = status === "approved" ? `قبول طلب #${r.order_ref}` : status === "rejected" ? `رفض طلب #${r.order_ref}` : `تأكيد استلام المنتج في طلب #${r.order_ref}`;
+  const h = document.createElement("div"); h.className = "note"; h.style.margin = "4px 0 6px";
+  h.textContent = status === "approved"
+    ? ((notif && notif.return_instructions) ? "تعليمات الإرجاع اللي حفظتها بتظهر للعميل. تقدر تضيف ملاحظة خاصة بهذا الطلب." : "ما حفظت تعليمات إرجاع. اكتب للعميل كيف يرسل المنتج، أو أضف التعليمات من «التنبيهات وتعليمات الإرجاع».")
+    : status === "rejected" ? "يفضّل تكتب سبب الرفض للعميل." : "ملاحظة اختيارية للعميل.";
+  const ta = document.createElement("textarea"); ta.maxLength = 500; ta.placeholder = "ملاحظة للعميل (اختياري)";
+  const bar = document.createElement("div"); bar.className = "row";
+  const go = document.createElement("button"); go.type = "button"; go.textContent = label; if (status === "rejected") go.className = "danger";
+  const no = document.createElement("button"); no.type = "button"; no.className = "cancel"; no.textContent = "إلغاء";
+  const msg = document.createElement("span"); msg.className = "err";
+  no.onclick = () => row.remove();
+  go.onclick = async () => {
+    go.disabled = true; msg.textContent = "";
+    try { await post("/decide", { id: r.id, status, note: ta.value }); load(); }
+    catch (e) { msg.textContent = e.message === "invalid_transition" ? "حالة الطلب تغيّرت، حدّث الصفحة." : "ما قدرنا نحفظ القرار."; go.disabled = false; }
+  };
+  bar.append(go, no, msg); td.append(t, h, ta, bar);
+  tr.after(row); ta.focus();
 }
 (async () => {
   if (!q.get("token")) {
@@ -260,7 +332,7 @@ async function decide(id, status) {
     }
   }
   await load();
-  if (embedded) { embedded.ready(); try { embedded.page.setTitle("بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
+  if (embedded) embedded.ready();
 })();
 </script>
 </body>
