@@ -89,33 +89,33 @@
   <p class="err" id="err"></p>
   <div class="plan" id="plan" hidden></div>
   <div class="rate" id="rate" hidden>
-    <span>عساه أفادك؟ تقييمك لبدلها في متجر تطبيقات سلة يساعد تجار ثانيين يلقونه.</span>
+    <span>هل أفادك التطبيق؟ تقييمك لبدلها في متجر تطبيقات سلة يساعد تجارًا آخرين على اكتشافه.</span>
     <a href="https://apps.salla.sa/ar/app/1093768748" target="_blank" rel="noopener">قيّم التطبيق</a>
-    <button type="button" id="rateLater">لاحقاً</button>
+    <button type="button" id="rateLater">لاحقًا</button>
   </div>
 
   <div class="stats">
-    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">كل الطلبات</div></div>
+    <div class="stat"><div class="n" id="sTotal">0</div><div class="l">جميع الطلبات</div></div>
     <div class="stat"><div class="n" id="sPending">0</div><div class="l">تنتظر قرارك</div></div>
-    <div class="stat"><div class="n" id="sSaved">0%</div><div class="l">طلبات تحولت لاستبدال أو رصيد</div></div>
-    <div class="stat" id="riskStat"><div class="n" id="sRisk">0</div><div class="l">طلبات خطورتها عالية</div></div>
-    <div class="stat"><div class="n" id="sMoney">0</div><div class="l">ريال بقت في متجرك (استبدال أو رصيد بدل استرداد)</div></div>
+    <div class="stat"><div class="n" id="sSaved">0%</div><div class="l">طلبات تحولت إلى استبدال أو رصيد</div></div>
+    <div class="stat" id="riskStat"><div class="n" id="sRisk">0</div><div class="l">طلبات عالية الخطورة</div></div>
+    <div class="stat"><div class="n" id="sMoney">0</div><div class="l">ريال بقيت في متجرك (استبدال أو رصيد بدلًا من الاسترداد)</div></div>
   </div>
 
   <div class="grid">
-    <div class="card"><h2>ليش منتجاتك ترجع؟</h2><div id="byReason"></div></div>
-    <div class="card"><h2>أكثر المنتجات رجوعاً</h2><div id="byProduct"></div></div>
+    <div class="card"><h2>لماذا تُرجَع منتجاتك؟</h2><div id="byReason"></div></div>
+    <div class="card"><h2>أكثر المنتجات إرجاعًا</h2><div id="byProduct"></div></div>
   </div>
 
   <details class="card cfg" id="cfg">
     <summary style="cursor:pointer;font-weight:700">التنبيهات وتعليمات الإرجاع</summary>
-    <p class="warn" id="cfgWarn" hidden>إرسال الإيميلات يتفعّل قريباً. جهّز إعداداتك الحين وتشتغل تلقائياً.</p>
-    <label class="chk"><input type="checkbox" id="nMerchant"> <span>إيميل لي عند كل طلب إرجاع جديد <span class="hint" id="nMail"></span></span></label>
-    <label class="chk"><input type="checkbox" id="nCustomer"> <span>إيميل للعميل لما يوصل طلبه، ولما تقبله أو ترفضه أو يكتمل</span></label>
-    <label class="chk"><input type="checkbox" id="nPhotos"> <span>اطلب صورة من العميل لو السبب عيب أو منتج غلط أو مو مثل الوصف</span></label>
+    <p class="warn" id="cfgWarn" hidden>سيُفعَّل إرسال البريد الإلكتروني قريبًا. جهّز إعداداتك الآن وستعمل تلقائيًا.</p>
+    <label class="chk"><input type="checkbox" id="nMerchant"> <span>أرسل لي بريدًا إلكترونيًا عند كل طلب إرجاع جديد <span class="hint" id="nMail"></span></span></label>
+    <label class="chk"><input type="checkbox" id="nCustomer"> <span>أرسل للعميل بريدًا إلكترونيًا عند وصول طلبه، وعند قبوله أو رفضه أو اكتماله</span></label>
+    <label class="chk"><input type="checkbox" id="nPhotos"> <span>اطلب صورة من العميل إذا كان السبب عيبًا أو منتجًا خاطئًا أو عدم مطابقة الوصف</span></label>
     <h2 style="font-size:14px;margin:14px 0 4px">تعليمات إرسال المنتج للعميل</h2>
-    <p class="hint">تظهر للعميل لما تقبل طلبه: في متابعة الطلب داخل متجرك وفي الإيميل. مثل: كيف يغلّف المنتج، وعنوان الإرجاع، وشركة الشحن.</p>
-    <textarea id="instr" maxlength="800" placeholder="مثال: غلّف المنتج بكيسه الأصلي وأرسله مع سمسا على عنوان: ..."></textarea>
+    <p class="hint">تظهر للعميل عند قبول طلبه: في صفحة متابعة الطلب داخل متجرك وفي البريد الإلكتروني. مثل: طريقة تغليف المنتج، وعنوان الإرجاع، وشركة الشحن.</p>
+    <textarea id="instr" maxlength="800" placeholder="مثال: غلّف المنتج في كيسه الأصلي وأرسله عبر سمسا إلى العنوان: ..."></textarea>
     <p style="margin:8px 0 0"><button type="button" class="save" id="cfgSave">حفظ</button><span class="saved" id="cfgMsg"></span></p>
   </details>
 
@@ -126,19 +126,19 @@
     <span class="err" id="xlsMsg" role="status"></span>
   </div>
   <div class="wrap"><table>
-    <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>يبغى</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
+    <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>المطلوب</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <button type="button" class="more" id="more" hidden>عرض طلبات أقدم</button>
   <details class="card" style="margin-top:16px">
     <summary style="cursor:pointer;font-weight:700">سياسة الخصوصية وحماية البيانات</summary>
     <div style="font-size:14px;line-height:1.9;color:#16302b">
-      <p><b>نحفظ أقل شي ممكن.</b> طلباتك ومنتجاتك وعملاؤك تبقى في سلة، ونقرأ الطلب منها لحظة طلب الإرجاع فقط.</p>
-      <p><b>اللي نحفظه:</b> تفاصيل طلب الإرجاع (رقم الطلب، المنتجات وكمياتها وقيمتها، السبب، ملاحظة العميل وصوره، الخيار المطلوب، وقرارك، واللي نفذته من التطبيق مثل الاسترداد أو كود الرصيد)، ورقم متجرك واسمه ومفاتيح الربط وإعداداتك. ما نحفظ في قاعدة بياناتنا اسم العميل ولا رقمه، نحفظ بصمة مشفّرة باتجاه واحد من الرقم لكشف الإرجاع المتكرر داخل متجرك فقط. وعشان نمنع المحاولات الآلية نحفظ بصمة مشفّرة من عنوان الإنترنت (IP) لمدة لا تتجاوز يومين.</p>
-      <p><b>الإيميلات:</b> لو فعّلت التنبيهات، نرسل لك إيميل على إيميل متجرك في سلة، ونرسل للعميل تحديثات طلبه على إيميله المسجل في طلبه. نقرأ إيميل العميل من سلة وقت الإرسال وما نحفظه في قاعدة بياناتنا، ونسخة كل رسالة تبقى في مجلد المرسل ببريد بدلها لدى Google.</p>
-      <p><b>مين يشوفها:</b> أنت تشوف طلبات متجرك وصورها فقط، وما تشوف شي عن طلبات العميل في متاجر ثانية. البيانات مستضافة على خوادم Supabase في فرانكفورت بألمانيا (الاتحاد الأوروبي)، وما نبيع أو نشارك أي بيانات للتسويق.</p>
-      <p><b>مدة الحفظ:</b> سجلات الإرجاع سنتين (مدة الضمان) ثم تنحذف تلقائياً. الصور تنحذف بعد 90 يوم من إغلاق الطلب. لو حذفت التطبيق نحذف مفاتيح الربط فوراً وباقي بياناتك بعد 90 يوم. السجلات التقنية تنحذف بعد 90 يوم.</p>
-      <p><b>الحماية:</b> اتصال مشفّر، قاعدة بيانات مقفلة لا يصلها إلا خادم التطبيق، دخول اللوحة بتحقق سلة، وحدود لعدد المحاولات.</p>
+      <p><b>نحفظ أقل قدر ممكن.</b> تبقى طلباتك ومنتجاتك وعملاؤك في سلة، ولا نقرأ الطلب منها إلا لحظة طلب الإرجاع.</p>
+      <p><b>ما نحفظه:</b> تفاصيل طلب الإرجاع (رقم الطلب، المنتجات وكمياتها وقيمتها، السبب، ملاحظة العميل وصوره، الخيار المطلوب، وقرارك، وما نفذته من التطبيق مثل الاسترداد أو رمز الرصيد)، ورقم متجرك واسمه ومفاتيح الربط وإعداداتك. لا نحفظ في قاعدة بياناتنا اسم العميل ولا رقمه، بل نحفظ بصمة مشفّرة باتجاه واحد من الرقم لكشف الإرجاع المتكرر داخل متجرك فقط. ولمنع المحاولات الآلية نحفظ بصمة مشفّرة من عنوان الإنترنت (IP) لمدة لا تتجاوز يومين.</p>
+      <p><b>البريد الإلكتروني:</b> إذا فعّلت التنبيهات، نرسل لك رسالة على بريد متجرك المسجل في سلة، ونرسل للعميل تحديثات طلبه على بريده المسجل في طلبه. نقرأ بريد العميل من سلة وقت الإرسال ولا نحفظه في قاعدة بياناتنا، ونسخة كل رسالة تبقى في مجلد المرسل ببريد بدلها لدى Google.</p>
+      <p><b>من يطّلع عليها:</b> أنت ترى طلبات متجرك وصورها فقط، ولا ترى شيئًا عن طلبات العميل في متاجر أخرى. البيانات مستضافة على خوادم Supabase في فرانكفورت بألمانيا (الاتحاد الأوروبي)، ولا نبيع أي بيانات ولا نشاركها للتسويق.</p>
+      <p><b>مدة الحفظ:</b> تُحفظ سجلات الإرجاع سنتين (مدة الضمان) ثم تُحذف تلقائيًا. تُحذف الصور بعد 90 يومًا من إغلاق الطلب. إذا حذفت التطبيق نحذف مفاتيح الربط فورًا وباقي بياناتك بعد 90 يومًا. تُحذف السجلات التقنية بعد 90 يومًا.</p>
+      <p><b>الحماية:</b> اتصال مشفّر، قاعدة بيانات مقفلة لا يصل إليها إلا خادم التطبيق، دخول إلى اللوحة عبر تحقق سلة، وحدود لعدد المحاولات.</p>
       <p><b>الحقوق والتواصل:</b> لأي طلب اطلاع أو تصحيح أو حذف حسب نظام حماية البيانات الشخصية: mialghamdi707@gmail.com</p>
     </div>
   </details>
@@ -183,9 +183,9 @@ async function openSession() {
   auth = { session: d.session };
 }
 const $ = (id) => document.getElementById(id);
-const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو تلف", not_as_described:"مو مثل الوصف", wrong_item:"منتج غلط", changed_mind:"غير رأيه" };
+const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو تلف", not_as_described:"لا يطابق الوصف", wrong_item:"منتج خاطئ", changed_mind:"غيّر رأيه" };
 const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
-const STATUS = { pending:"ينتظر", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل" };
+const STATUS = { pending:"قيد الانتظار", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل" };
 const RISK = { low:"منخفضة", medium:"متوسطة", high:"عالية" };
 const PLAN = { free:"المجانية", basic:"الأساسية", pro:"الاحترافية" };
 
@@ -198,13 +198,13 @@ function showPlan(p) {
   box.className = full ? "plan full" : "plan";
   const t = document.createElement("span"); t.append("باقتك: "); const b = document.createElement("b"); b.textContent = PLAN[p.tier] || p.tier; t.append(b); box.append(t);
   const u = document.createElement("span");
-  u.textContent = unlimited ? `${p.used} طلب هذا الشهر، بدون حد` : `${p.used} من ${p.limit} طلب هذا الشهر`;
+  u.textContent = unlimited ? `الطلبات هذا الشهر: ${p.used} (بلا حد)` : `الطلبات هذا الشهر: ${p.used} من ${p.limit}`;
   box.append(u);
   if (!unlimited) { const m = document.createElement("span"); m.className = "meter"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(p.used / p.limit * 100)) + "%"; m.append(i); box.append(m); }
   const h = document.createElement("span"); h.className = "hint";
-  if (full) h.textContent = "وصلت حد باقتك هذا الشهر، والعملاء يُطلب منهم التواصل معك مباشرة. رقّ باقتك من صفحة التطبيق في سلة.";
-  else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العميل اللي يرجّع كثير، ورصيد المتجر.";
-  else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العميل اللي يرجّع كثير، ورصيد المتجر.";
+  if (full) h.textContent = "بلغت حد باقتك هذا الشهر، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
+  else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
+  else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   if (h.textContent) box.append(h);
 }
 // Ask for a review once the merchant has handled 5 requests; "later" hides it for 30 days (per browser).
@@ -239,7 +239,7 @@ function bars(el, obj, labels) {
   el.innerHTML = "";
   const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const max = Math.max(1, ...entries.map((e) => e[1]));
-  if (!entries.length) { el.textContent = "ما فيه بيانات بعد."; return; }
+  if (!entries.length) { el.textContent = "لا توجد بيانات بعد."; return; }
   for (const [k, v] of entries) {
     const row = document.createElement("div"); row.className = "bar";
     const name = document.createElement("span"); name.textContent = labels ? (labels[k] || k) : k;
@@ -270,7 +270,7 @@ async function load() {
     $("sRisk").textContent = t.high || 0;
     $("sMoney").textContent = Math.round(t.saved || 0).toLocaleString("ar-SA");
     if (feats.report) { bars($("byReason"), t.byReason || {}, REASON); bars($("byProduct"), t.byProduct || {}); }
-    else { lockedCard($("byReason"), "متوفر في الباقة الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقة الأساسية والاحترافية."); }
+    else { lockedCard($("byReason"), "متوفر في الباقتين الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقتين الأساسية والاحترافية."); }
     showCfg(d.notifications);
     if (embedded) { try { embedded.page.setTitle(t.pending ? `بدلها (${t.pending})` : "بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
     showTabs(t.pending || 0);
@@ -279,7 +279,7 @@ async function load() {
   } catch (e) { failed(e); }
 }
 function failed(e) {
-  $("err").textContent = e.message === "unauthorized" ? "انتهت جلستك. حدّث الصفحة." : e.message === "too_many" ? "طلبات كثيرة. انتظر دقايق وحدّث الصفحة." : "صار خطأ في التحميل. حدّث الصفحة.";
+  $("err").textContent = e.message === "unauthorized" ? "انتهت جلستك. حدّث الصفحة." : e.message === "too_many" ? "طلبات كثيرة. انتظر بضع دقائق ثم حدّث الصفحة." : "حدث خطأ في التحميل. حدّث الصفحة.";
 }
 $("more").onclick = async () => {
   $("more").disabled = true;
@@ -339,19 +339,19 @@ function xlsx(rows, widths) {
 }
 $("xls").onclick = async () => {
   const b = $("xls"), day = (d) => d ? new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }) : "";
-  b.disabled = true; b.textContent = "نجهز الملف…"; $("xlsMsg").textContent = "";
+  b.disabled = true; b.textContent = "جارٍ تجهيز الملف…"; $("xlsMsg").textContent = "";
   try {
     const d = await post("/export", { ...view });
-    if (!d.rows.length) $("xlsMsg").textContent = "ما فيه طلبات تنحفظ في الملف.";
+    if (!d.rows.length) $("xlsMsg").textContent = "لا توجد طلبات لحفظها في الملف.";
     else {
-      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["يبغى", 14], ["البديل المطلوب", 26], ["القيمة (ريال)", 13], ["الحالة", 10], ["تاريخ القرار", 12], ["رجع للعميل (ريال)", 17], ["رصيد للعميل (ريال)", 18], ["ملاحظة العميل", 32], ["ملاحظتك", 32]];
+      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["المطلوب", 14], ["المنتج البديل", 26], ["القيمة (ريال)", 13], ["الحالة", 10], ["تاريخ القرار", 12], ["أُعيد للعميل (ريال)", 17], ["رصيد للعميل (ريال)", 18], ["ملاحظة العميل", 32], ["ملاحظتك", 32]];
       const num = (x) => x === null || x === undefined ? "" : Number(x);
       const rows = d.rows.map((r) => [r.order_ref, r.ref, day(r.created_at), r.items.map((i) => label(i)).join("، "), r.items.reduce((t, i) => t + i.quantity, 0), REASON[r.reason] || r.reason, RES[r.resolution] || r.resolution, r.wanted, num(r.value), STATUS[r.status] || r.status, day(r.decided_at), num(r.refunded), num(r.credited), r.note, r.merchant_note]);
       const a = document.createElement("a"), url = URL.createObjectURL(xlsx([cols.map((c) => c[0]), ...rows], cols.map((c) => c[1])));
       a.href = url; a.download = `baddilha-${day(Date.now())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-      if (d.capped) $("xlsMsg").textContent = "الملف فيه أحدث 10 آلاف طلب.";
+      if (d.capped) $("xlsMsg").textContent = "يحتوي الملف على أحدث 10 آلاف طلب.";
     }
-  } catch (e) { $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر دقايق." : "ما قدرنا نجهز الملف، جرّب مرة ثانية."; }
+  } catch (e) { $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر بضع دقائق." : "تعذر تجهيز الملف، حاول مرة أخرى."; }
   b.disabled = false; b.textContent = "تحميل Excel";
 };
 function draw(more) {
@@ -361,7 +361,7 @@ function draw(more) {
   else oldest = closed.length ? closed[closed.length - 1].created_at : null;
   $("more").hidden = !more;
   const tb = $("rows"); tb.innerHTML = "";
-  if (!shown.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.className = "note"; td.textContent = view.filter || view.search ? "ما لقينا طلبات بهذا الاختيار." : "ما فيه طلبات إرجاع بعد."; tr.append(td); tb.append(tr); }
+  if (!shown.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.className = "note"; td.textContent = view.filter || view.search ? "لا توجد طلبات مطابقة." : "لا توجد طلبات إرجاع بعد."; tr.append(td); tb.append(tr); }
   const order = { pending: 0, approved: 1, rejected: 2, completed: 2 };
   const rows = [...shown].sort((a, b) => (order[a.status] - order[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
   for (const r of rows) tb.append(rowOf(r));
@@ -375,7 +375,7 @@ function rowOf(r) {
   for (const i of r.items || []) {
     const it = add(what, "item", "");
     if (/^https:/.test(i.image || "")) {
-      const a = document.createElement("a"); a.href = i.image; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "كبّر الصورة";
+      const a = document.createElement("a"); a.href = i.image; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "تكبير الصورة";
       const im = document.createElement("img"); im.src = i.image; im.alt = "صورة " + i.name; im.loading = "lazy"; im.onerror = () => a.remove(); a.append(im); it.append(a);
     }
     add(it, "", label(i));
@@ -391,14 +391,14 @@ function rowOf(r) {
     }
   }
   const rs = cell(RES[r.resolution]);
-  if (r.wanted) add(rs, "mnote", "يبغى بداله: " + r.wanted);
+  if (r.wanted) add(rs, "mnote", "البديل المطلوب: " + r.wanted);
   if (r.value) add(rs, "note", `${r.value} ريال`);
   if (r.resolution === "credit" && r.bonus_percent && r.value) add(rs, "note", `الرصيد مع هدية ${r.bonus_percent}%: ${credit(r, r.value)} ريال`);
   if (r.resolution === "refund" && r.refund_due_at && (r.status === "pending" || r.status === "approved")) {
     const due = new Date(r.refund_due_at), late = due < new Date();
     add(rs, late ? "due late" : "due", (late ? "تأخر الاسترداد! كان آخر موعد " : "يُسترد قبل ") + due.toLocaleDateString("ar-SA"));
   }
-  const rk = feats.risk ? cell(RISK[r.risk], `risk ${r.risk}`) : cell("في الاحترافية", "locked");
+  const rk = feats.risk ? cell(RISK[r.risk], `risk ${r.risk}`) : cell("في الباقة الاحترافية", "locked");
   if (r.risk_notes) add(rk, "note", r.risk_notes);
   const st = cell(STATUS[r.status]);
   if (r.status === "pending" && r.review_reason) add(st, "due", r.review_reason);
@@ -414,12 +414,12 @@ function rowOf(r) {
     const a = (r.actions || []).find((x) => x.kind === k);
     if (a && a.status === "done") {
       const x = a.result || {};
-      const line = add(st, "done", k === "refund" ? `رجع للعميل ${a.amount} ريال` : k === "credit" ? `رصيد ${a.amount} ريال${x.code ? "، الكود " + x.code : " في محفظته"}` : k === "restock" ? "رجعت الكمية للمخزون" + (x.skipped && x.skipped.length ? "، ما عدا: " + x.skipped.join("، ") : "") : "شحنة الإرجاع جاهزة " + (x.number || ""));
+      const line = add(st, "done", k === "refund" ? `أُعيد للعميل ${a.amount} ريال` : k === "credit" ? `رصيد ${a.amount} ريال${x.code ? "، الرمز " + x.code : " في محفظته"}` : k === "restock" ? "أُعيدت الكمية إلى المخزون" + (x.skipped && x.skipped.length ? "، ما عدا: " + x.skipped.join("، ") : "") : "شحنة الإرجاع جاهزة " + (x.number || ""));
       if (k === "label" && x.link) { const l = document.createElement("a"); l.href = x.link; l.target = "_blank"; l.rel = "noopener noreferrer"; l.textContent = " تتبع"; line.append(l); }
     } else if (a && a.status !== "failed") {
-      add(st, "due late", `${STEP[k].name}: ما وصلنا رد أكيد من سلة. تأكد من سلة قبل ما تسويها يدوي.`);
+      add(st, "due late", `${STEP[k].name}: لم يصلنا رد مؤكد من سلة. تحقق من سلة قبل تنفيذها يدويًا.`);
     } else if (steps.includes(k) && caps[k] && !((k === "refund" || k === "credit") && !r.value)) {
-      if (a) add(st, "note", `${STEP[k].name} ما نفذت: ${ACT_ERR[a.error] || a.error || "رفضتها سلة"}`);
+      if (a) add(st, "note", `${STEP[k].name}: لم تُنفَّذ. ${ACT_ERR[a.error] || a.error || "رفضتها سلة"}`);
       btn(STEP[k].name, "", () => askAct(tr, r, k));
     }
   }
@@ -427,17 +427,17 @@ function rowOf(r) {
 }
 const credit = (r, base) => Math.round(base * (1 + (r.bonus_percent || 0) / 100) * 100) / 100;
 const STEP = {
-  refund: { name: "إرجاع المبلغ", hint: "المبلغ يرجع للعميل بنفس طريقة الدفع من رصيد متجرك في سلة. ما تقدر تتراجع عنه من بدلها." },
-  credit: { name: "إرسال الرصيد", hint: "العميل يوصله رصيد يستخدمه في متجرك." },
-  restock: { name: "إرجاع للمخزون", hint: "نزيد كمية المنتجات المرجعة في مخزونك بسلة. سوّها إذا المنتج سليم وينباع." },
-  label: { name: "شحنة إرجاع", hint: "ننشئ في سلة شحنة إرجاع لهذا الطلب، ويوصل رقمها للعميل. ممكن تنحسب عليك تكلفة شحن." },
+  refund: { name: "إرجاع المبلغ", hint: "يعود المبلغ إلى العميل بطريقة الدفع نفسها من رصيد متجرك في سلة. لا يمكنك التراجع عنه من بدلها." },
+  credit: { name: "إرسال الرصيد", hint: "يصل إلى العميل رصيد يستخدمه في متجرك." },
+  restock: { name: "إعادة إلى المخزون", hint: "نضيف كمية المنتجات المرجعة إلى مخزونك في سلة. نفّذها إذا كان المنتج سليمًا وصالحًا للبيع." },
+  label: { name: "شحنة إرجاع", hint: "ننشئ في سلة شحنة إرجاع لهذا الطلب، ويصل رقمها إلى العميل. قد تُحتسب عليك تكلفة شحن." },
 };
 const ACT_ERR = {
-  no_transaction: "ما لقينا عملية دفع إلكتروني لهذا الطلب (الدفع كاش أو تحويل). رجّع المبلغ يدوي.",
-  amount_too_high: "المبلغ أكبر من المسموح لهذا الطلب.", no_customer: "ما لقينا حساب العميل في سلة.",
-  nothing_to_restock: "ما لقينا المنتج أو مخزونه بدون حد. عدّل الكمية من سلة.", no_shipment: "ما فيه شحنة لهذا الطلب في سلة. رتّب الإرجاع مع شركة الشحن.",
-  no_permission: "التطبيق ما عنده صلاحية لهذي الخطوة في متجرك.", already_done: "هذي الخطوة تنفذت من قبل أو قيد التنفيذ. حدّث الصفحة.",
-  invalid_transition: "حالة الطلب تغيّرت، حدّث الصفحة.", unclear: "ما وصلنا رد أكيد من سلة. تأكد من سلة قبل ما تعيدها.", unauthorized: "انتهت جلستك. حدّث الصفحة.",
+  no_transaction: "لم نجد عملية دفع إلكتروني لهذا الطلب (الدفع نقدًا أو بتحويل). أعد المبلغ يدويًا.",
+  amount_too_high: "المبلغ أكبر من المسموح لهذا الطلب.", no_customer: "لم نجد حساب العميل في سلة.",
+  nothing_to_restock: "لم نجد المنتج، أو أن مخزونه غير محدود. عدّل الكمية من سلة.", no_shipment: "لا توجد شحنة لهذا الطلب في سلة. رتّب الإرجاع مع شركة الشحن.",
+  no_permission: "لا يملك التطبيق صلاحية تنفيذ هذه الخطوة في متجرك.", already_done: "هذه الخطوة نُفّذت من قبل أو قيد التنفيذ. حدّث الصفحة.",
+  invalid_transition: "حالة الطلب تغيّرت، حدّث الصفحة.", unclear: "لم يصلنا رد مؤكد من سلة. تحقق من سلة قبل إعادة المحاولة.", unauthorized: "انتهت جلستك. حدّث الصفحة.",
 };
 function panel(tr, title, hint, text, cls) {
   const open = tr.nextElementSibling;
@@ -464,17 +464,17 @@ function askAct(tr, r, kind) {
     const show = () => {
       const v = Number(amount.value);
       p.go.disabled = !(v > 0 && v <= r.value);
-      p.go.textContent = kind === "refund" ? `أرجع ${amount.value || 0} ريال` : `أرسل رصيد ${credit(r, v || 0)} ريال`;
+      p.go.textContent = kind === "refund" ? `إعادة ${amount.value || 0} ريال` : `إرسال رصيد ${credit(r, v || 0)} ريال`;
       total.textContent = kind === "credit" && r.bonus_percent ? `ريال + هدية ${r.bonus_percent}%` : "ريال";
     };
     amount.oninput = show; p.bar.prepend(amount, total); show();
   }
   p.go.onclick = async () => {
     const text = p.go.textContent;
-    p.go.disabled = p.no.disabled = true; if (amount) amount.disabled = true; p.msg.textContent = ""; p.go.textContent = "جاري التنفيذ…";
+    p.go.disabled = p.no.disabled = true; if (amount) amount.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ التنفيذ…";
     try { await post("/act", { id: r.id, kind, amount: amount ? Number(amount.value) : undefined }); await load(); }
     catch (e) {
-      p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "سلة رفضت العملية" + (e.detail ? ": " + e.detail : ".") : "ما وصلنا رد. حدّث الصفحة وشيّك حالة الطلب قبل ما تعيدها.");
+      p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "لم يصلنا رد. حدّث الصفحة وتحقق من حالة الطلب قبل إعادة المحاولة.");
       p.no.disabled = false; p.go.textContent = text;
       // Only a clear refusal may be pressed again.
       if (e.message === "salla_refused" || e.message === "amount_too_high") { p.go.disabled = false; if (amount) amount.disabled = false; }
@@ -489,7 +489,7 @@ function showCfg(n) {
   $("nMerchant").checked = n.notify_merchant;
   $("nCustomer").checked = n.notify_customer;
   $("nPhotos").checked = n.require_photos;
-  $("nMail").textContent = n.contact_email ? `(على ${n.contact_email})` : "(ما لقينا إيميل لمتجرك في سلة، أضفه من إعدادات المتجر)";
+  $("nMail").textContent = n.contact_email ? `(على ${n.contact_email})` : "(لم نجد بريدًا إلكترونيًا لمتجرك في سلة، أضفه من إعدادات المتجر)";
   if (document.activeElement !== $("instr")) $("instr").value = n.return_instructions || "";
 }
 $("cfgSave").onclick = async () => {
@@ -497,24 +497,24 @@ $("cfgSave").onclick = async () => {
   try {
     await post("/settings", { notify_merchant: $("nMerchant").checked, notify_customer: $("nCustomer").checked, require_photos: $("nPhotos").checked, return_instructions: $("instr").value });
     if (notif) { notif.return_instructions = $("instr").value.trim(); notif.notify_merchant = $("nMerchant").checked; notif.notify_customer = $("nCustomer").checked; }
-    $("cfgMsg").textContent = "انحفظ";
-  } catch { $("cfgMsg").textContent = "ما انحفظ، جرّب مرة ثانية."; }
+    $("cfgMsg").textContent = "تم الحفظ";
+  } catch { $("cfgMsg").textContent = "تعذر الحفظ، حاول مرة أخرى."; }
 };
 // A decision opens a small confirm row with an optional note to the customer.
 function askDecide(tr, r, status, label) {
   const p = panel(tr,
     status === "approved" ? `قبول طلب #${r.order_ref}` : status === "rejected" ? `رفض طلب #${r.order_ref}` : `تأكيد استلام المنتج في طلب #${r.order_ref}`,
     status === "approved"
-      ? ((notif && notif.return_instructions) ? "تعليمات الإرجاع اللي حفظتها بتظهر للعميل. تقدر تضيف ملاحظة خاصة بهذا الطلب." : "ما حفظت تعليمات إرجاع. اكتب للعميل كيف يرسل المنتج، أو أضف التعليمات من «التنبيهات وتعليمات الإرجاع».")
-      : status === "rejected" ? "يفضّل تكتب سبب الرفض للعميل." : "ملاحظة اختيارية للعميل.",
+      ? ((notif && notif.return_instructions) ? "ستظهر للعميل تعليمات الإرجاع التي حفظتها. يمكنك إضافة ملاحظة خاصة بهذا الطلب." : "لم تحفظ تعليمات إرجاع بعد. اكتب للعميل طريقة إرسال المنتج، أو أضف التعليمات من «التنبيهات وتعليمات الإرجاع».")
+      : status === "rejected" ? "يُفضّل أن تكتب سبب الرفض للعميل." : "ملاحظة اختيارية للعميل.",
     label, status === "rejected" ? "danger" : "");
-  const ta = document.createElement("textarea"); ta.maxLength = 500; ta.placeholder = "ملاحظة للعميل (اختياري)";
+  const ta = document.createElement("textarea"); ta.maxLength = 500; ta.placeholder = "ملاحظة للعميل (اختيارية)";
   p.td.insertBefore(ta, p.bar);
   p.go.onclick = async () => {
-    p.go.disabled = p.no.disabled = true; p.msg.textContent = ""; p.go.textContent = "جاري الحفظ…";
+    p.go.disabled = p.no.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ الحفظ…";
     try { await post("/decide", { id: r.id, status, note: ta.value }); await load(); }
     catch (e) {
-      p.msg.textContent = e.message === "invalid_transition" || e.message === "unauthorized" ? ACT_ERR[e.message] : "ما قدرنا نحفظ القرار.";
+      p.msg.textContent = e.message === "invalid_transition" || e.message === "unauthorized" ? ACT_ERR[e.message] : "تعذر حفظ القرار.";
       p.go.disabled = p.no.disabled = false; p.go.textContent = label;
     }
   };
@@ -529,7 +529,7 @@ function askDecide(tr, r, status, label) {
     try { await bootEmbedded(); }
     catch (e) {
       // Show the problem inside the Salla panel instead of closing the page.
-      $("err").textContent = "ما قدرنا نتحقق من حسابك في سلة. حدّث الصفحة. (" + (e && e.message || e) + ")";
+      $("err").textContent = "تعذر التحقق من حسابك في سلة. حدّث الصفحة. (" + (e && e.message || e) + ")";
       if (embedded) { try { embedded.ready(); } catch (_) {} }
       return;
     }
