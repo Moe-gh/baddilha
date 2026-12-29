@@ -49,7 +49,7 @@ function showPlan(p) {
   if (!p) { box.hidden = true; return; }
   box.hidden = false; box.innerHTML = "";
   const unlimited = p.limit === null;
-  const full = !unlimited && p.used >= p.limit;
+  const stop = p.stop || p.limit, full = !unlimited && p.used >= stop;
   box.className = full ? "plan full" : "plan";
   const t = document.createElement("span"); t.append("باقتك: "); const b = document.createElement("b"); b.textContent = PLAN[p.tier] || p.tier; t.append(b); box.append(t);
   const u = document.createElement("span");
@@ -57,8 +57,8 @@ function showPlan(p) {
   box.append(u);
   if (!unlimited) { const m = document.createElement("span"); m.className = "meter"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(p.used / p.limit * 100)) + "%"; m.append(i); box.append(m); }
   const h = document.createElement("span"); h.className = "hint";
-  if (!full && !unlimited && p.used >= p.limit * 0.8) h.textContent = "اقتربت من حد باقتك. بعد بلوغه يتوقف استقبال الطلبات الجديدة حتى بداية الشهر القادم.";
-  else if (full) h.textContent = "بلغت حد باقتك هذا الشهر، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
+  if (!full && !unlimited && p.used >= p.limit * 0.8) h.textContent = (p.used >= p.limit ? "بلغت حد باقتك، ولا يزال متجرك يستقبل الطلبات. " : "اقتربت من حد باقتك. ") + `يتوقف استقبال الطلبات الجديدة عند ${stop} طلبًا حتى بداية الشهر القادم.`;
+  else if (full) h.textContent = "توقف استقبال الطلبات الجديدة حتى بداية الشهر القادم، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
   else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   if (h.textContent) box.append(h);
