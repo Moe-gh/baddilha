@@ -47,6 +47,10 @@
   .plan .hint { color:var(--muted); font-size:13px; width:100%; }
   .plan.full .hint { color:var(--high); font-weight:600; }
   .locked { color:var(--muted); font-size:13px; }
+  .rate { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; font-size:14px; }
+  .rate span { flex:1 1 220px; }
+  .rate a { background:var(--brand); color:#fff; text-decoration:none; border-radius:8px; padding:6px 14px; font-weight:600; }
+  .rate button { background:none; border:0; color:var(--muted); cursor:pointer; font:inherit; }
 </style>
 </head>
 <body>
@@ -55,6 +59,11 @@
   <p class="sub">بدلها: كل طلبات الإرجاع في مكان واحد، مع درجة خطورة لكل طلب.</p>
   <p class="err" id="err"></p>
   <div class="plan" id="plan" hidden></div>
+  <div class="rate" id="rate" hidden>
+    <span>عساه أفادك؟ تقييمك لبدلها في متجر تطبيقات سلة يساعد تجار ثانيين يلقونه.</span>
+    <a href="https://apps.salla.sa/ar/app/1093768748" target="_blank" rel="noopener">قيّم التطبيق</a>
+    <button type="button" id="rateLater">لاحقاً</button>
+  </div>
 
   <div class="stats">
     <div class="stat"><div class="n" id="sTotal">0</div><div class="l">كل الطلبات</div></div>
@@ -146,6 +155,22 @@ function showPlan(p) {
   else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العميل اللي يرجّع كثير، ورصيد المتجر.";
   if (h.textContent) box.append(h);
 }
+// Ask for a review once the merchant has handled 5 requests; "later" hides it for 30 days (per browser).
+function showRate(rows) {
+  const box = $("rate");
+  const done = rows.filter((r) => r.status === "approved" || r.status === "completed").length;
+  let until = 0;
+  try { until = Number(localStorage.getItem("bd_rate_later") || 0); } catch (_e) { until = 0; }
+  box.hidden = done < 5 || Date.now() < until;
+}
+function hideRate(days) {
+  $("rate").hidden = true;
+  try { localStorage.setItem("bd_rate_later", String(Date.now() + days * 86400000)); } catch (_e) { /* storage blocked */ }
+}
+document.addEventListener("click", (e) => {
+  if (e.target && e.target.id === "rateLater") hideRate(30);
+  if (e.target && e.target.closest && e.target.closest("#rate a")) hideRate(180);
+});
 function lockedCard(el, text) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "locked"; d.textContent = text; el.append(d); }
 
 async function post(path, body) {
@@ -179,6 +204,7 @@ async function load() {
     const kept = rows.filter((r) => r.resolution !== "refund").length;
     $("sSaved").textContent = rows.length ? Math.round((kept / rows.length) * 100) + "%" : "0%";
     showPlan(d.plan);
+    showRate(rows);
     const f = (d.plan && d.plan.features) || { report: true, risk: true };
     $("riskStat").hidden = !f.risk;
     $("sRisk").textContent = rows.filter((r) => r.risk === "high").length;
