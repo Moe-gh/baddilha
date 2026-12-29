@@ -39,6 +39,14 @@
   .pill { display:inline-block; font-size:11px; border-radius:999px; padding:1px 7px; margin-top:4px; background:#fee2e2; color:var(--high); }
   .due { font-size:12px; color:var(--med); }
   .due.late { color:var(--high); font-weight:700; }
+  .plan { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:14px; }
+  .plan b { color:var(--brand); }
+  .plan .meter { flex:1 1 160px; height:8px; background:#e3ebe8; border-radius:4px; overflow:hidden; }
+  .plan .meter i { display:block; height:100%; background:var(--brand); }
+  .plan.full .meter i { background:var(--high); }
+  .plan .hint { color:var(--muted); font-size:13px; width:100%; }
+  .plan.full .hint { color:var(--high); font-weight:600; }
+  .locked { color:var(--muted); font-size:13px; }
 </style>
 </head>
 <body>
@@ -46,12 +54,13 @@
   <h1 id="title">لوحة الاستبدال والاسترجاع</h1>
   <p class="sub">بدلها: كل طلبات الإرجاع في مكان واحد، مع درجة خطورة لكل طلب.</p>
   <p class="err" id="err"></p>
+  <div class="plan" id="plan" hidden></div>
 
   <div class="stats">
     <div class="stat"><div class="n" id="sTotal">0</div><div class="l">كل الطلبات</div></div>
     <div class="stat"><div class="n" id="sPending">0</div><div class="l">تنتظر قرارك</div></div>
     <div class="stat"><div class="n" id="sSaved">0%</div><div class="l">طلبات تحولت لاستبدال أو رصيد</div></div>
-    <div class="stat"><div class="n" id="sRisk">0</div><div class="l">طلبات خطورتها عالية</div></div>
+    <div class="stat" id="riskStat"><div class="n" id="sRisk">0</div><div class="l">طلبات خطورتها عالية</div></div>
     <div class="stat"><div class="n" id="sMoney">0</div><div class="l">ريال بقت في متجرك (استبدال أو رصيد بدل استرداد)</div></div>
   </div>
 
@@ -117,6 +126,27 @@ const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو ت
 const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
 const STATUS = { pending:"ينتظر", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل" };
 const RISK = { low:"منخفضة", medium:"متوسطة", high:"عالية" };
+const PLAN = { free:"المجانية", basic:"الأساسية", pro:"الاحترافية" };
+
+function showPlan(p) {
+  const box = $("plan");
+  if (!p) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = "";
+  const unlimited = p.limit === null;
+  const full = !unlimited && p.used >= p.limit;
+  box.className = full ? "plan full" : "plan";
+  const t = document.createElement("span"); t.append("باقتك: "); const b = document.createElement("b"); b.textContent = PLAN[p.tier] || p.tier; t.append(b); box.append(t);
+  const u = document.createElement("span");
+  u.textContent = unlimited ? `${p.used} طلب هذا الشهر، بدون حد` : `${p.used} من ${p.limit} طلب هذا الشهر`;
+  box.append(u);
+  if (!unlimited) { const m = document.createElement("span"); m.className = "meter"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(p.used / p.limit * 100)) + "%"; m.append(i); box.append(m); }
+  const h = document.createElement("span"); h.className = "hint";
+  if (full) h.textContent = "وصلت حد باقتك هذا الشهر، والعملاء يُطلب منهم التواصل معك مباشرة. رقّ باقتك من صفحة التطبيق في سلة.";
+  else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العميل اللي يرجّع كثير، ورصيد المتجر.";
+  else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العميل اللي يرجّع كثير، ورصيد المتجر.";
+  if (h.textContent) box.append(h);
+}
+function lockedCard(el, text) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "locked"; d.textContent = text; el.append(d); }
 
 async function post(path, body) {
   const r = await fetch(API + path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
@@ -148,10 +178,13 @@ async function load() {
     $("sPending").textContent = rows.filter((r) => r.status === "pending").length;
     const kept = rows.filter((r) => r.resolution !== "refund").length;
     $("sSaved").textContent = rows.length ? Math.round((kept / rows.length) * 100) + "%" : "0%";
+    showPlan(d.plan);
+    const f = (d.plan && d.plan.features) || { report: true, risk: true };
+    $("riskStat").hidden = !f.risk;
     $("sRisk").textContent = rows.filter((r) => r.risk === "high").length;
     $("sMoney").textContent = Math.round(d.report.saved || 0).toLocaleString("ar-SA");
-    bars($("byReason"), d.report.byReason, REASON);
-    bars($("byProduct"), d.report.byProduct);
+    if (f.report) { bars($("byReason"), d.report.byReason, REASON); bars($("byProduct"), d.report.byProduct); }
+    else { lockedCard($("byReason"), "متوفر في الباقة الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقة الأساسية والاحترافية."); }
     const tb = $("rows"); tb.innerHTML = "";
     for (const r of rows) {
       const tr = document.createElement("tr");
@@ -169,7 +202,7 @@ async function load() {
         d2.textContent = (late ? "تأخر الاسترداد! كان آخر موعد " : "يُسترد قبل ") + due.toLocaleDateString("ar-SA");
         rs.append(d2);
       }
-      const rk = cell(RISK[r.risk], `risk ${r.risk}`);
+      const rk = f.risk ? cell(RISK[r.risk], `risk ${r.risk}`) : cell("في الاحترافية", "locked");
       if (r.risk_notes) { const n = document.createElement("div"); n.className = "note"; n.textContent = r.risk_notes; rk.append(n); }
       cell(STATUS[r.status]);
       const act = cell("", "act");

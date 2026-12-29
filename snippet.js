@@ -11,7 +11,8 @@
     no_res: "اختر وش تفضل: استبدال أو رصيد أو استرجاع.",
     out_of_window: "انتهت مدة الإرجاع لهذا السبب. لو المنتج فيه عيب اختر «فيه عيب أو تلف».",
     invalid_input: "فيه بيانات ناقصة.",
-    challenge_failed: "انتهت صلاحية الجلسة، ابحث عن طلبك مرة ثانية."
+    challenge_failed: "انتهت صلاحية الجلسة، ابحث عن طلبك مرة ثانية.",
+    limit_reached: "استقبال طلبات الإرجاع الإلكترونية متوقف مؤقتاً في هذا المتجر. تواصل مع المتجر مباشرة، وحقك في الإرجاع محفوظ."
   };
   var CSS = ":host{all:initial}*{box-sizing:border-box;font-family:inherit}" +
     ".btn{position:fixed;bottom:18px;left:18px;z-index:2147483000;background:#0f766e;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 14px system-ui,Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}" +
@@ -108,9 +109,10 @@
       return l;
     }
     var bonusTag = el("span", { cls: "tag", text: "+10% هدية" });
+    var creditOpt = opt("credit", "رصيد في المتجر", "اختياري: رصيد تستخدمه بأي وقت، ومعه هدية فوقه.", bonusTag);
     var opts = el("div", null, [
       opt("exchange", "استبدال", "نرسل لك المقاس أو المنتج اللي تبغاه بدال القديم.", el("span", { cls: "tag", text: "الأسرع" })),
-      opt("credit", "رصيد في المتجر", "اختياري: رصيد تستخدمه بأي وقت، ومعه هدية فوقه.", bonusTag),
+      creditOpt,
       opt("refund", "استرجاع المبلغ", "حقك دائماً: يرجع لك المبلغ بنفس طريقة الدفع خلال 14 يوم من طلبك.")
     ]);
     var note = el("textarea", { maxlength: "500", placeholder: "ملاحظة (اختياري). لا تكتب رقم جوالك أو أي بيانات شخصية" });
@@ -153,6 +155,9 @@
         found = d;
         ticket = d.ticket || "";
         bonusTag.textContent = "+" + d.bonus_percent + "% هدية";
+        // Store credit is offered only on plans that include it.
+        creditOpt.className = d.credit_allowed === false ? "op hide" : "op";
+        if (d.credit_allowed === false) creditOpt.querySelector("input").checked = false;
         items.textContent = "";
         d.items.forEach(function (it) {
           var cb = el("input", { type: "checkbox", value: it.name });
