@@ -200,7 +200,7 @@
           el("div", { text: r.items.map(label).join("، ") + " · " + (RS[r.resolution] || "") + (r.wanted ? ": " + r.wanted : "") })
         ]);
         var msg = r.status === "pending" ? "المتجر يراجع طلبك." : r.status === "approved" ? (r.instructions ? "خطوات إرسال المنتج:\n" + r.instructions : "سيتواصل معك المتجر لتوضيح خطوات إرسال المنتج.")
-          : r.status === "rejected" ? "لم يُقبل الطلب. للاستفسار تواصل مع المتجر." : "اكتمل الطلب.";
+          : r.status === "rejected" ? "لم يتم قبول الطلب. للاستفسار تواصل مع المتجر." : "اكتمل الطلب.";
         box.appendChild(el("div", { cls: "m", text: msg }));
         if (r.label) {
           var l = el("div", { cls: "m", text: "شحنة الإرجاع جاهزة" + (r.label.courier ? " مع " + r.label.courier : "") + (r.label.number ? "، رقمها " + r.label.number : "") + ". " });
