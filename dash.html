@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline'; img-src https: data:; connect-src https://yxdogydhntxmjdnedrew.supabase.co https://api.salla.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com/@salla.sa/embedded-sdk@0.2.7/; style-src 'unsafe-inline'; img-src https: data:; connect-src https://yxdogydhntxmjdnedrew.supabase.co https://api.salla.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>لوحة التاجر | بدلها</title>
 <style>
@@ -14,7 +14,7 @@
   main { max-width: 960px; margin:0 auto; padding: 24px 16px 48px; }
   h1 { font-size:22px; margin:0 0 4px; }
   .sub { color:var(--muted); margin:0 0 18px; font-size:14px; }
-  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+  .stats { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:16px; }
   .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
   .stat .n { font-size:24px; font-weight:700; }
   .stat .l { color:var(--muted); font-size:13px; }
@@ -79,6 +79,36 @@
   .cfg label.chk { display:flex; gap:8px; align-items:flex-start; margin:8px 0; font-size:14px; }
   .cfg .hint { color:var(--muted); font-size:13px; margin:4px 0 8px; }
   .cfg .warn { color:var(--med); font-size:13px; margin:0 0 8px; }
+  .cfg h2 { font-size:14px; margin:18px 0 4px; padding-top:14px; border-top:1px solid var(--line); }
+  .cfg h2:first-of-type { border-top:0; padding-top:0; }
+  .cfg .f { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; font-size:14px; }
+  .cfg .f input[type=number] { width:90px; } .cfg input[type=number], .cfg input[type=text], .cfg input[type=search], .cfg select, .confirm input[type=text], .rep select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; background:#fff; color:inherit; }
+  .cfg input[type=text], .cfg input[type=search] { width:100%; }
+  .cfg input[type=color] { width:44px; height:34px; padding:2px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .chip { border:1px solid var(--line); background:#f5f8f7; color:var(--ink); border-radius:999px; padding:4px 10px; font:inherit; font-size:13px; cursor:pointer; text-align:right; }
+  .chip:hover { border-color:var(--brand); }
+  .found button { display:flex; gap:8px; align-items:center; width:100%; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 9px; margin-top:5px; font:inherit; font-size:13px; cursor:pointer; text-align:right; color:inherit; }
+  .found img { width:34px; height:34px; object-fit:cover; border-radius:6px; }
+  .demo { display:inline-block; color:#fff; border-radius:999px; padding:9px 15px; font-weight:600; font-size:13px; }
+  .start { margin-bottom:12px; border-color:var(--brand); } .start[hidden] { display:none; }
+  .start ol { margin:0; padding:0 20px 0 0; font-size:14px; line-height:2; } .start li.ok { color:var(--low); } .start li.ok::after { content:" ✓"; }
+  .start button, .bulk button { border:1px solid var(--brand); color:var(--brand); background:#fff; border-radius:8px; padding:5px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .bulk { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#e6f4f2; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:14px; } .bulk[hidden] { display:none; }
+  .rep { margin-top:22px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:10px; font-size:14px; } .rep[hidden] { display:none; }
+  .pick { width:18px; height:18px; vertical-align:middle; margin-left:6px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  @media (max-width: 760px) {
+    .wrap { overflow:visible; }
+    table, tbody, tr, td { display:block; width:100%; } thead { display:none; }
+    table { border:0; background:none; border-radius:0; overflow:visible; }
+    #rows tr { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; padding:4px 12px 10px; }
+    #rows tr.pend { border-right:4px solid var(--med); } tr.pend td:first-child { box-shadow:none; }
+    #rows tr.confirm { background:#f7faf9; border-color:var(--brand); }
+    #rows td { border:0; padding:7px 0; }
+    #rows td[data-l]::before { content:attr(data-l); display:block; color:var(--muted); font-size:12px; margin-bottom:2px; }
+    .act button { min-height:40px; padding:8px 14px; font-size:14px; } .tools input { flex-basis:100%; order:-1; } .stats { grid-template-columns:1fr 1fr; }
+  }
   .cfg .saved { color:var(--low); font-size:13px; margin-right:8px; }
 </style>
 </head>
@@ -94,29 +124,54 @@
     <button type="button" id="rateLater">لاحقًا</button>
   </div>
 
+  <div class="card start" id="start" hidden>
+    <h2>ابدأ مع بدلها في ثلاث خطوات</h2>
+    <ol><li id="st1">اكتب تعليمات إرسال المنتج التي ستصل إلى العميل.</li><li id="st2">راجع مدة الإرجاع والقبول التلقائي.</li><li id="st3">افتح متجرك واضغط زر «استبدال واسترجاع» وجرّب بطلب حقيقي.</li></ol>
+    <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="stGo">افتح الإعدادات</button><button type="button" id="stDone">أنهيت الإعداد</button><a href="https://moe-gh.github.io/baddilha/#faq" target="_blank" rel="noopener" style="color:var(--brand);font-size:13px">الأسئلة الشائعة</a></p>
+  </div>
+
   <div class="stats">
     <div class="stat"><div class="n" id="sTotal">0</div><div class="l">جميع الطلبات</div></div>
     <div class="stat"><div class="n" id="sPending">0</div><div class="l">تنتظر قرارك</div></div>
+    <div class="stat"><div class="n" id="sTodo">0</div><div class="l">استلمتها ولم تكتمل (مبلغ أو رصيد أو بديل)</div></div>
     <div class="stat"><div class="n" id="sSaved">0%</div><div class="l">طلبات تحولت إلى استبدال أو رصيد</div></div>
     <div class="stat" id="riskStat"><div class="n" id="sRisk">0</div><div class="l">طلبات عالية الخطورة</div></div>
     <div class="stat"><div class="n" id="sMoney">0</div><div class="l">ريال بقيت في متجرك (استبدال أو رصيد بدلًا من الاسترداد)</div></div>
   </div>
 
-  <div class="grid">
-    <div class="card"><h2>لماذا تُرجَع منتجاتك؟</h2><div id="byReason"></div></div>
-    <div class="card"><h2>أكثر المنتجات إرجاعًا</h2><div id="byProduct"></div></div>
-  </div>
-
   <details class="card cfg" id="cfg">
-    <summary style="cursor:pointer;font-weight:700">التنبيهات وتعليمات الإرجاع</summary>
-    <p class="warn" id="cfgWarn" hidden>سيُفعَّل إرسال البريد الإلكتروني قريبًا. جهّز إعداداتك الآن وستعمل تلقائيًا.</p>
-    <label class="chk"><input type="checkbox" id="nMerchant"> <span>أرسل لي بريدًا إلكترونيًا عند كل طلب إرجاع جديد <span class="hint" id="nMail"></span></span></label>
-    <label class="chk"><input type="checkbox" id="nCustomer"> <span>أرسل للعميل بريدًا إلكترونيًا عند وصول طلبه، وعند قبوله أو رفضه أو اكتماله</span></label>
+    <summary style="cursor:pointer;font-weight:700">الإعدادات</summary>
+    <h2>سياسة الإرجاع</h2>
+    <div class="f"><label for="win">مدة الإرجاع بعد الاستلام</label><input type="number" id="win" min="7" max="60"> <span>يومًا (7 أيام على الأقل حسب النظام)</span></div>
+    <div class="f"><label for="bonus">هدية العميل إذا اختار رصيدًا بدل المبلغ</label><input type="number" id="bonus" min="0" max="30"> <span>%</span></div>
     <label class="chk"><input type="checkbox" id="nPhotos"> <span>اطلب صورة من العميل إذا كان السبب عيبًا أو منتجًا خاطئًا أو عدم مطابقة الوصف</span></label>
-    <h2 style="font-size:14px;margin:14px 0 4px">تعليمات إرسال المنتج للعميل</h2>
-    <p class="hint">تظهر للعميل عند قبول طلبه: في صفحة متابعة الطلب داخل متجرك وفي البريد الإلكتروني. مثل: طريقة تغليف المنتج، وعنوان الإرجاع، وشركة الشحن.</p>
+    <h2>القبول التلقائي</h2>
+    <p class="hint">نقبل الطلب تلقائيًا إذا كان سببه من الأسباب التي تختارها، وكان ضمن المدة وله تاريخ توصيل، ولم يتكرر الإرجاع من العميل نفسه.</p>
+    <div id="auto"></div>
+    <div class="f"><label for="cap">لا تقبل تلقائيًا ما تزيد قيمته على</label><input type="number" id="cap" min="0" placeholder="بلا حد"> <span>ريال (اتركه فارغًا بلا حد)</span></div>
+    <h2>تعليمات إرسال المنتج للعميل</h2>
+    <p class="hint">تظهر للعميل عند قبول طلبه: في صفحة متابعة الطلب داخل متجرك وفي البريد الإلكتروني وفي ورقة الإرجاع. مثل: طريقة تغليف المنتج، وعنوان الإرجاع، وشركة الشحن.</p>
     <textarea id="instr" maxlength="800" placeholder="مثال: غلّف المنتج في كيسه الأصلي وأرسله عبر سمسا إلى العنوان: ..."></textarea>
-    <p style="margin:8px 0 0"><button type="button" class="save" id="cfgSave">حفظ</button><span class="saved" id="cfgMsg"></span></p>
+    <h2>منتجات لا تُرجَع</h2>
+    <p class="hint">لا يستطيع العميل إرجاعها لتغيير الرأي أو المقاس أو اللون، ويبقى حقه محفوظًا إذا كان فيها عيب أو وصلته خطأ. تأكد من أن نظام حماية المستهلك يسمح باستثنائها، واذكر ذلك في صفحة المنتج.</p>
+    <input type="search" id="exFind" maxlength="60" placeholder="ابحث عن منتج باسمه لإضافته" aria-label="ابحث عن منتج باسمه لإضافته">
+    <div class="found" id="exFound"></div>
+    <div class="chips" id="exList"></div>
+    <label for="exWords" class="hint" style="display:block">أو كل منتج يحتوي اسمه على كلمة من هذه الكلمات (افصل بينها بفاصلة):</label>
+    <input type="text" id="exWords" maxlength="400" placeholder="مثال: ملابس داخلية، عطر">
+    <h2>الردود الجاهزة</h2>
+    <p class="hint">تظهر لك عند القبول أو الرفض لتضيفها بضغطة. اكتب كل رد في سطر (10 ردود على الأكثر).</p>
+    <textarea id="replies" maxlength="3200"></textarea>
+    <h2>التنبيهات</h2>
+    <p class="warn" id="cfgWarn" hidden>سيُفعَّل إرسال البريد الإلكتروني قريبًا. جهّز إعداداتك الآن وستعمل تلقائيًا.</p>
+    <label class="chk"><input type="checkbox" id="nMerchant"> <span>أرسل لي بريدًا إلكترونيًا عند كل طلب إرجاع جديد، وعند إلغائه أو شحنه <span class="hint" id="nMail"></span></span></label>
+    <label class="chk"><input type="checkbox" id="nRemind"> <span>ذكّرني بالطلبات التي تنتظر قراري أكثر من يومين، وبالمبالغ التي اقترب موعد إعادتها</span></label>
+    <label class="chk"><input type="checkbox" id="nWeekly"> <span>أرسل لي ملخصًا كل يوم أحد</span></label>
+    <label class="chk"><input type="checkbox" id="nCustomer"> <span>أرسل للعميل بريدًا إلكترونيًا عند وصول طلبه، وعند كل تحديث عليه</span></label>
+    <h2>زر «استبدال واسترجاع» في متجرك</h2>
+    <div class="f"><label for="wColor">اللون</label><input type="color" id="wColor"> <label for="wSide">المكان</label><select id="wSide"><option value="left">أسفل اليسار</option><option value="right">أسفل اليمين</option></select> <label for="wBottom">الارتفاع عن أسفل الشاشة</label><input type="number" id="wBottom" min="0" max="200"> <span class="demo" id="wDemo">استبدال واسترجاع</span></div>
+    <p class="hint">ارفع الزر إذا كان يغطي زرًا آخر مثل واتساب. قد يستغرق ظهور التغيير لزوار متجرك بضع ساعات.</p>
+    <p style="margin:14px 0 0"><button type="button" class="save" id="cfgSave">حفظ الإعدادات</button><span class="saved" id="cfgMsg" role="status"></span></p>
   </details>
 
   <div class="tools">
@@ -125,418 +180,37 @@
     <button type="button" id="xls">تحميل Excel</button>
     <span class="err" id="xlsMsg" role="status"></span>
   </div>
+  <div class="bulk" id="bulk" hidden><b id="bulkN"></b><button type="button" id="bulkOk">قبول المحدد</button><button type="button" id="bulkNo">رفض المحدد</button><button type="button" id="bulkAll">تحديد كل ما ينتظر</button><button type="button" id="bulkX">إلغاء التحديد</button><span id="bulkBox" style="flex-basis:100%"></span></div>
   <div class="wrap"><table>
     <thead><tr><th>الطلب</th><th>المنتج</th><th>السبب</th><th>المطلوب</th><th>الخطورة</th><th>الحالة</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <button type="button" class="more" id="more" hidden>عرض طلبات أقدم</button>
+  <div class="rep" id="rep" hidden>
+    <label for="per" style="font-weight:700">التقرير</label>
+    <select id="per"><option value="month">هذا الشهر</option><option value="last">الشهر الماضي</option><option value="d90">آخر 90 يومًا</option><option value="all" selected>كل الفترات</option></select>
+    <span id="repSum" class="note" style="font-size:13px"></span>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>لماذا تُرجَع منتجاتك؟</h2><div id="byReason"></div></div>
+    <div class="card"><h2>أكثر المنتجات إرجاعًا</h2><div id="byProduct"></div></div>
+    <div class="card"><h2>أكثر المقاسات والخيارات إرجاعًا</h2><div id="byOption"></div></div>
+    <div class="card"><h2>الطلبات في آخر 6 أشهر</h2><div id="byMonth"></div></div>
+  </div>
+
   <details class="card" style="margin-top:16px">
     <summary style="cursor:pointer;font-weight:700">سياسة الخصوصية وحماية البيانات</summary>
     <div style="font-size:14px;line-height:1.9;color:#16302b">
       <p><b>نحفظ أقل قدر ممكن.</b> تبقى طلباتك ومنتجاتك وعملاؤك في سلة، ولا نقرأ الطلب منها إلا لحظة طلب الإرجاع.</p>
-      <p><b>ما نحفظه:</b> تفاصيل طلب الإرجاع (رقم الطلب، المنتجات وكمياتها وقيمتها، السبب، ملاحظة العميل وصوره، الخيار المطلوب، وقرارك، وما نفذته من التطبيق مثل الاسترداد أو رمز الرصيد)، ورقم متجرك واسمه ومفاتيح الربط وإعداداتك. لا نحفظ في قاعدة بياناتنا اسم العميل ولا رقمه، بل نحفظ بصمة مشفّرة باتجاه واحد من الرقم لكشف الإرجاع المتكرر داخل متجرك فقط. ولمنع المحاولات الآلية نحفظ بصمة مشفّرة من عنوان الإنترنت (IP) لمدة لا تتجاوز يومين.</p>
+      <p><b>ما نحفظه:</b> تفاصيل طلب الإرجاع (رقم الطلب، المنتجات وكمياتها وقيمتها، السبب، ملاحظة العميل وصوره، الخيار المطلوب، وقرارك، وما نفذته من التطبيق مثل الاسترداد أو رمز الرصيد أو شحن البديل، وأرقام الشحنات)، ورقم متجرك واسمه ومفاتيح الربط وإعداداتك. لا نحفظ في قاعدة بياناتنا اسم العميل ولا رقمه، بل نحفظ بصمة مشفّرة باتجاه واحد من الرقم لكشف الإرجاع المتكرر داخل متجرك فقط. ولمنع المحاولات الآلية نحفظ بصمة مشفّرة من عنوان الإنترنت (IP) لمدة لا تتجاوز يومين.</p>
       <p><b>البريد الإلكتروني:</b> إذا فعّلت التنبيهات، نرسل لك رسالة على بريد متجرك المسجل في سلة، ونرسل للعميل تحديثات طلبه على بريده المسجل في طلبه. نقرأ بريد العميل من سلة وقت الإرسال ولا نحفظه في قاعدة بياناتنا، ونسخة كل رسالة تبقى في مجلد المرسل ببريد بدلها لدى Google.</p>
       <p><b>من يطّلع عليها:</b> أنت ترى طلبات متجرك وصورها فقط، ولا ترى شيئًا عن طلبات العميل في متاجر أخرى. البيانات مستضافة على خوادم Supabase في فرانكفورت بألمانيا (الاتحاد الأوروبي)، ولا نبيع أي بيانات ولا نشاركها للتسويق.</p>
       <p><b>مدة الحفظ:</b> تُحفظ سجلات الإرجاع سنتين (مدة الضمان) ثم تُحذف تلقائيًا. تُحذف الصور بعد 90 يومًا من إغلاق الطلب. إذا حذفت التطبيق نحذف مفاتيح الربط فورًا وباقي بياناتك بعد 90 يومًا. تُحذف السجلات التقنية بعد 90 يومًا.</p>
       <p><b>الحماية:</b> اتصال مشفّر، قاعدة بيانات مقفلة لا يصل إليها إلا خادم التطبيق، دخول إلى اللوحة عبر تحقق سلة، وحدود لعدد المحاولات.</p>
-      <p><b>الحقوق والتواصل:</b> لأي طلب اطلاع أو تصحيح أو حذف حسب نظام حماية البيانات الشخصية: mialghamdi707@gmail.com</p>
+      <p><b>الحقوق والتواصل:</b> لأي طلب اطلاع أو تصحيح أو حذف حسب نظام حماية البيانات الشخصية: baddilha.sa@gmail.com</p>
     </div>
   </details>
 </main>
-<script>
-const BASE = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
-const API = BASE + "/dash";
-// Only one way in: inside the Salla merchant panel (embedded page, ?token=... from Salla).
-const q = new URLSearchParams(location.search);
-let auth = null;
-let embedded = null;
-
-function loadSdk() {
-  // The SDK's browser build reads process.env.NODE_ENV (left over from its bundler); without this
-  // shim its message handler throws and init() never resolves. "production" also turns on its
-  // check that messages really come from Salla's dashboard.
-  window.process = window.process || { env: { NODE_ENV: "production" } };
-  return new Promise((ok, fail) => {
-    const s = document.createElement("script");
-    s.src = "https://unpkg.com/@salla.sa/embedded-sdk@0.2.7/dist/umd/index.js";
-    s.integrity = "sha384-vC+7QSu8G7BKrTkRz/qmsDFFRjUT9hLAooZSc2FGaeToAWibCx+lPG4gjcfRRpwn";
-    s.crossOrigin = "anonymous";
-    s.onload = ok; s.onerror = fail;
-    document.head.append(s);
-  });
-}
-
-async function bootEmbedded() {
-  await loadSdk();
-  embedded = window.Salla.embedded;
-  await embedded.init();
-  await openSession();
-  document.body.classList.add("in-salla");
-}
-async function openSession() {
-  const token = embedded.auth.getToken();
-  const r = await fetch(BASE + "/embed/session", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.session) throw new Error((d.error || "unauthorized") + " " + r.status);
-  auth = { session: d.session };
-}
-const $ = (id) => document.getElementById(id);
-const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو تلف", not_as_described:"لا يطابق الوصف", wrong_item:"منتج خاطئ", changed_mind:"غيّر رأيه" };
-const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
-const STATUS = { pending:"قيد الانتظار", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل" };
-const RISK = { low:"منخفضة", medium:"متوسطة", high:"عالية" };
-const PLAN = { free:"المجانية", basic:"الأساسية", pro:"الاحترافية" };
-
-function showPlan(p) {
-  const box = $("plan");
-  if (!p) { box.hidden = true; return; }
-  box.hidden = false; box.innerHTML = "";
-  const unlimited = p.limit === null;
-  const full = !unlimited && p.used >= p.limit;
-  box.className = full ? "plan full" : "plan";
-  const t = document.createElement("span"); t.append("باقتك: "); const b = document.createElement("b"); b.textContent = PLAN[p.tier] || p.tier; t.append(b); box.append(t);
-  const u = document.createElement("span");
-  u.textContent = unlimited ? `الطلبات هذا الشهر: ${p.used} (بلا حد)` : `الطلبات هذا الشهر: ${p.used} من ${p.limit}`;
-  box.append(u);
-  if (!unlimited) { const m = document.createElement("span"); m.className = "meter"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(p.used / p.limit * 100)) + "%"; m.append(i); box.append(m); }
-  const h = document.createElement("span"); h.className = "hint";
-  if (full) h.textContent = "بلغت حد باقتك هذا الشهر، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
-  else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
-  else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
-  if (h.textContent) box.append(h);
-}
-// Ask for a review once the merchant has handled 5 requests; "later" hides it for 30 days (per browser).
-function showRate(done) {
-  const box = $("rate");
-  let until = 0;
-  try { until = Number(localStorage.getItem("bd_rate_later") || 0); } catch (_e) { until = 0; }
-  box.hidden = done < 5 || Date.now() < until;
-}
-function hideRate(days) {
-  $("rate").hidden = true;
-  try { localStorage.setItem("bd_rate_later", String(Date.now() + days * 86400000)); } catch (_e) { /* storage blocked */ }
-}
-document.addEventListener("click", (e) => {
-  if (e.target && e.target.id === "rateLater") hideRate(30);
-  if (e.target && e.target.closest && e.target.closest("#rate a")) hideRate(180);
-});
-function lockedCard(el, text) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "locked"; d.textContent = text; el.append(d); }
-
-async function post(path, body, again) {
-  const r = await fetch(API + path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
-  const d = await r.json().catch(() => ({}));
-  if (r.status === 401 && !again) { // the 2-hour session ended: open a new one and repeat the request once
-    try { await openSession(); } catch (_e) { throw new Error("unauthorized"); }
-    return post(path, body, true);
-  }
-  if (!r.ok) { const e = new Error(d.error || "server_error"); e.detail = d.detail || ""; throw e; }
-  return d;
-}
-
-function bars(el, obj, labels) {
-  el.innerHTML = "";
-  const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const max = Math.max(1, ...entries.map((e) => e[1]));
-  if (!entries.length) { el.textContent = "لا توجد بيانات بعد."; return; }
-  for (const [k, v] of entries) {
-    const row = document.createElement("div"); row.className = "bar";
-    const name = document.createElement("span"); name.textContent = labels ? (labels[k] || k) : k;
-    const b = document.createElement("i"); b.style.width = `${(v / max) * 60}%`;
-    const n = document.createElement("span"); n.textContent = v;
-    row.append(name, b, n); el.append(row);
-  }
-}
-
-let caps = {}, feats = {}, shown = [], oldest = null;
-const label = (i) => i.name + (i.options ? ` (${i.options})` : "") + (i.quantity > 1 ? ` × ${i.quantity}` : "");
-const add = (to, cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; to.append(d); return d; };
-
-async function load() {
-  try {
-    const d = await post("/list", {});
-    $("err").textContent = "";
-    if (d.session) auth = { session: d.session };
-    if (d.store_name) $("title").textContent = `لوحة ${d.store_name}`;
-    const t = d.report;
-    $("sTotal").textContent = t.total || 0;
-    $("sPending").textContent = t.pending || 0;
-    $("sSaved").textContent = t.total ? Math.round((t.kept / t.total) * 100) + "%" : "0%";
-    showPlan(d.plan);
-    showRate(t.handled || 0);
-    feats = d.plan.features; caps = d.caps || {};
-    $("riskStat").hidden = !feats.risk;
-    $("sRisk").textContent = t.high || 0;
-    $("sMoney").textContent = Math.round(t.saved || 0).toLocaleString("ar-SA");
-    if (feats.report) { bars($("byReason"), t.byReason || {}, REASON); bars($("byProduct"), t.byProduct || {}); }
-    else { lockedCard($("byReason"), "متوفر في الباقتين الأساسية والاحترافية."); lockedCard($("byProduct"), "متوفر في الباقتين الأساسية والاحترافية."); }
-    showCfg(d.notifications);
-    if (embedded) { try { embedded.page.setTitle(t.pending ? `بدلها (${t.pending})` : "بدلها: الاستبدال والاسترجاع"); } catch (_) {} }
-    showTabs(t.pending || 0);
-    if (view.filter || view.search) await fetchRows();
-    else { turn++; shown = d.returns; draw(d.more); }
-  } catch (e) { failed(e); }
-}
-function failed(e) {
-  $("err").textContent = e.message === "unauthorized" ? "انتهت جلستك. حدّث الصفحة." : e.message === "too_many" ? "طلبات كثيرة. انتظر بضع دقائق ثم حدّث الصفحة." : "حدث خطأ في التحميل. حدّث الصفحة.";
-}
-$("more").onclick = async () => {
-  $("more").disabled = true;
-  try { const mine = turn, d = await post("/list", { ...view, before: oldest }); if (mine === turn) { shown = shown.concat(d.returns); draw(d.more); } }
-  catch (e) { failed(e); }
-  $("more").disabled = false;
-};
-// Status tabs and search. The server does the filtering, so old requests are found too.
-const view = { filter: "", search: "" };
-let turn = 0;
-function showTabs(pending) {
-  $("tabs").textContent = "";
-  for (const [k, name] of [["", "الكل"], ["pending", "تنتظر قرارك" + (pending ? ` (${pending})` : "")], ["approved", "مقبولة"], ["completed", "مكتملة"], ["rejected", "مرفوضة"]]) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", String(view.filter === k));
-    b.onclick = () => { view.filter = k; showTabs(pending); fetchRows(); };
-    $("tabs").append(b);
-  }
-}
-async function fetchRows() {
-  const mine = ++turn;
-  try { const d = await post("/list", { ...view }); if (mine !== turn) return; $("err").textContent = ""; shown = d.returns; draw(d.more); }
-  catch (e) { if (mine === turn) failed(e); }
-}
-let typing = 0;
-$("find").oninput = () => { clearTimeout(typing); typing = setTimeout(() => { const s = $("find").value.trim(); if (s !== view.search) { view.search = s; fetchRows(); } }, 400); };
-
-// Excel file built here in the browser: an .xlsx is a zip of small XML files.
-function zip(files) {
-  const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
-  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-  const head = (sig, fields) => { const v = new DataView(new ArrayBuffer(4 + fields.reduce((t, f) => t + f[0], 0))); v.setUint32(0, sig, true); let o = 4; for (const [n, x] of fields) { n === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true); o += n; } return new Uint8Array(v.buffer); };
-  for (const [name, text] of files) {
-    const n = enc.encode(name), d = enc.encode(text); let c = 0xffffffff;
-    for (const x of d) c = table[(c ^ x) & 255] ^ (c >>> 8);
-    c = (c ^ 0xffffffff) >>> 0;
-    const same = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, c], [4, d.length], [4, d.length], [2, n.length], [2, 0]];
-    const h = head(0x04034b50, same);
-    dir.push(head(0x02014b50, [[2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), n);
-    parts.push(h, n, d); at += h.length + n.length + d.length;
-  }
-  const size = dir.reduce((t, x) => t + x.length, 0);
-  return new Blob([...parts, ...dir, head(0x06054b50, [[2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0]])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-}
-function xlsx(rows, widths) {
-  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006/relationships", T = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
-  const esc = (s) => String(s).replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  // Text is stored as text, so nothing a customer typed can run as a formula.
-  const cell = (v, r) => v === null || v === undefined || v === "" ? "<c/>" : typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${r ? "" : ' s="1"'}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
-  return zip([
-    ["[Content_Types].xml", `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`],
-    ["_rels/.rels", `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml", `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="الطلبات" sheetId="1" r:id="rId1"/></sheets></workbook>`],
-    ["xl/_rels/workbook.xml.rels", `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/styles.xml", `${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
-    ["xl/worksheets/sheet1.xml", `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, n) => `<row>${r.map((v) => cell(v, n)).join("")}</row>`).join("")}</sheetData></worksheet>`],
-  ]);
-}
-$("xls").onclick = async () => {
-  const b = $("xls"), day = (d) => d ? new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }) : "";
-  b.disabled = true; b.textContent = "جارٍ تجهيز الملف…"; $("xlsMsg").textContent = "";
-  try {
-    const d = await post("/export", { ...view });
-    if (!d.rows.length) $("xlsMsg").textContent = "لا توجد طلبات لحفظها في الملف.";
-    else {
-      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["المطلوب", 14], ["المنتج البديل", 26], ["القيمة (ريال)", 13], ["الحالة", 10], ["تاريخ القرار", 12], ["أُعيد للعميل (ريال)", 17], ["رصيد للعميل (ريال)", 18], ["ملاحظة العميل", 32], ["ملاحظتك", 32]];
-      const num = (x) => x === null || x === undefined ? "" : Number(x);
-      const rows = d.rows.map((r) => [r.order_ref, r.ref, day(r.created_at), r.items.map((i) => label(i)).join("، "), r.items.reduce((t, i) => t + i.quantity, 0), REASON[r.reason] || r.reason, RES[r.resolution] || r.resolution, r.wanted, num(r.value), STATUS[r.status] || r.status, day(r.decided_at), num(r.refunded), num(r.credited), r.note, r.merchant_note]);
-      const a = document.createElement("a"), url = URL.createObjectURL(xlsx([cols.map((c) => c[0]), ...rows], cols.map((c) => c[1])));
-      a.href = url; a.download = `baddilha-${day(Date.now())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-      if (d.capped) $("xlsMsg").textContent = "يحتوي الملف على أحدث 10 آلاف طلب.";
-    }
-  } catch (e) { $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر بضع دقائق." : "تعذر تجهيز الملف، حاول مرة أخرى."; }
-  b.disabled = false; b.textContent = "تحميل Excel";
-};
-function draw(more) {
-  // The server sends open requests first; pages continue from the oldest closed one shown.
-  const closed = shown.filter((r) => r.status === "rejected" || r.status === "completed");
-  if (view.filter || view.search) oldest = shown.length ? shown[shown.length - 1].created_at : null;
-  else oldest = closed.length ? closed[closed.length - 1].created_at : null;
-  $("more").hidden = !more;
-  const tb = $("rows"); tb.innerHTML = "";
-  if (!shown.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 7; td.className = "note"; td.textContent = view.filter || view.search ? "لا توجد طلبات مطابقة." : "لا توجد طلبات إرجاع بعد."; tr.append(td); tb.append(tr); }
-  const order = { pending: 0, approved: 1, rejected: 2, completed: 2 };
-  const rows = [...shown].sort((a, b) => (order[a.status] - order[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
-  for (const r of rows) tb.append(rowOf(r));
-}
-function rowOf(r) {
-  const tr = document.createElement("tr");
-  if (r.status === "pending") tr.className = "pend";
-  const cell = (txt, cls) => { const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td); return td; };
-  add(cell(`#${r.order_ref}`), "note", new Date(r.created_at).toLocaleDateString("ar-SA"));
-  const what = cell("");
-  for (const i of r.items || []) {
-    const it = add(what, "item", "");
-    if (/^https:/.test(i.image || "")) {
-      const a = document.createElement("a"); a.href = i.image; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "تكبير الصورة";
-      const im = document.createElement("img"); im.src = i.image; im.alt = "صورة " + i.name; im.loading = "lazy"; im.onerror = () => a.remove(); a.append(im); it.append(a);
-    }
-    add(it, "", label(i));
-  }
-  const why = cell(REASON[r.reason] || r.reason);
-  if (r.store_fault) add(why, "pill", "على المتجر: بدون تكلفة على العميل");
-  if (r.note) add(why, "note", r.note);
-  if (r.photos && r.photos.length) {
-    const ph = add(why, "ph", "");
-    for (const u of r.photos) {
-      const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
-      const im = document.createElement("img"); im.src = u; im.alt = "صورة من العميل"; im.loading = "lazy"; a.append(im); ph.append(a);
-    }
-  }
-  const rs = cell(RES[r.resolution]);
-  if (r.wanted) add(rs, "mnote", "البديل المطلوب: " + r.wanted);
-  if (r.value) add(rs, "note", `${r.value} ريال`);
-  if (r.resolution === "credit" && r.bonus_percent && r.value) add(rs, "note", `الرصيد مع هدية ${r.bonus_percent}%: ${credit(r, r.value)} ريال`);
-  if (r.resolution === "refund" && r.refund_due_at && (r.status === "pending" || r.status === "approved")) {
-    const due = new Date(r.refund_due_at), late = due < new Date();
-    add(rs, late ? "due late" : "due", (late ? "تأخر الاسترداد! كان آخر موعد " : "يُسترد قبل ") + due.toLocaleDateString("ar-SA"));
-  }
-  const rk = feats.risk ? cell(RISK[r.risk], `risk ${r.risk}`) : cell("في الباقة الاحترافية", "locked");
-  if (r.risk_notes) add(rk, "note", r.risk_notes);
-  const st = cell(STATUS[r.status]);
-  if (r.status === "pending" && r.review_reason) add(st, "due", r.review_reason);
-  if (r.merchant_note) add(st, "mnote", "ملاحظتك: " + r.merchant_note);
-  const act = cell("", "act");
-  const btn = (text, cls, run) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (cls) b.className = cls; b.onclick = run; act.append(b); };
-  const decide = (text, status, cls) => btn(text, cls, () => askDecide(tr, r, status, text));
-  if (r.status === "pending") { decide("قبول", "approved", "ok"); decide("رفض", "rejected"); }
-  if (r.status === "approved") { decide("تم الاستلام", "completed", "ok"); decide("رفض", "rejected"); }
-  // Steps the app can do in Salla for the merchant; shown only when the store granted the permission.
-  const steps = r.status === "approved" ? ["label"] : r.status === "completed" ? (r.resolution === "exchange" ? ["restock"] : [r.resolution, "restock"]) : [];
-  for (const k of ["label", "refund", "credit", "restock"]) {
-    const a = (r.actions || []).find((x) => x.kind === k);
-    if (a && a.status === "done") {
-      const x = a.result || {};
-      const line = add(st, "done", k === "refund" ? `أُعيد للعميل ${a.amount} ريال` : k === "credit" ? `رصيد ${a.amount} ريال${x.code ? "، الرمز " + x.code : " في محفظته"}` : k === "restock" ? "أُعيدت الكمية إلى المخزون" + (x.skipped && x.skipped.length ? "، ما عدا: " + x.skipped.join("، ") : "") : "شحنة الإرجاع جاهزة " + (x.number || ""));
-      if (k === "label" && x.link) { const l = document.createElement("a"); l.href = x.link; l.target = "_blank"; l.rel = "noopener noreferrer"; l.textContent = " تتبع"; line.append(l); }
-    } else if (a && a.status !== "failed") {
-      add(st, "due late", `${STEP[k].name}: لم يصلنا رد مؤكد من سلة. تحقق من سلة قبل تنفيذها يدويًا.`);
-    } else if (steps.includes(k) && caps[k] && !((k === "refund" || k === "credit") && !r.value)) {
-      if (a) add(st, "note", `${STEP[k].name}: لم تُنفَّذ. ${ACT_ERR[a.error] || a.error || "رفضتها سلة"}`);
-      btn(STEP[k].name, "", () => askAct(tr, r, k));
-    }
-  }
-  return tr;
-}
-const credit = (r, base) => Math.round(base * (1 + (r.bonus_percent || 0) / 100) * 100) / 100;
-const STEP = {
-  refund: { name: "إرجاع المبلغ", hint: "يعود المبلغ إلى العميل بطريقة الدفع نفسها من رصيد متجرك في سلة. لا يمكنك التراجع عنه من بدلها." },
-  credit: { name: "إرسال الرصيد", hint: "يصل إلى العميل رصيد يستخدمه في متجرك." },
-  restock: { name: "إعادة إلى المخزون", hint: "نضيف كمية المنتجات المرجعة إلى مخزونك في سلة. نفّذها إذا كان المنتج سليمًا وصالحًا للبيع." },
-  label: { name: "شحنة إرجاع", hint: "ننشئ في سلة شحنة إرجاع لهذا الطلب، ويصل رقمها إلى العميل. قد تُحتسب عليك تكلفة شحن." },
-};
-const ACT_ERR = {
-  no_transaction: "لم نجد عملية دفع إلكتروني لهذا الطلب (الدفع نقدًا أو بتحويل). أعد المبلغ يدويًا.",
-  amount_too_high: "المبلغ أكبر من المسموح لهذا الطلب.", no_customer: "لم نجد حساب العميل في سلة.",
-  nothing_to_restock: "لم نجد المنتج، أو أن مخزونه غير محدود. عدّل الكمية من سلة.", no_shipment: "لا توجد شحنة لهذا الطلب في سلة. رتّب الإرجاع مع شركة الشحن.",
-  no_permission: "لا يملك التطبيق صلاحية تنفيذ هذه الخطوة في متجرك.", already_done: "هذه الخطوة نُفّذت من قبل أو قيد التنفيذ. حدّث الصفحة.",
-  invalid_transition: "حالة الطلب تغيّرت، حدّث الصفحة.", unclear: "لم يصلنا رد مؤكد من سلة. تحقق من سلة قبل إعادة المحاولة.", unauthorized: "انتهت جلستك. حدّث الصفحة.",
-};
-function panel(tr, title, hint, text, cls) {
-  const open = tr.nextElementSibling;
-  if (open && open.classList.contains("confirm")) open.remove();
-  const row = document.createElement("tr"); row.className = "confirm";
-  const td = document.createElement("td"); td.colSpan = 7; row.append(td);
-  add(td, "", title).style.fontWeight = "700";
-  add(td, "note", hint).style.margin = "4px 0 6px";
-  const bar = document.createElement("div"); bar.className = "row";
-  const go = document.createElement("button"); go.type = "button"; go.textContent = text; if (cls) go.className = cls;
-  const no = document.createElement("button"); no.type = "button"; no.className = "cancel"; no.textContent = "إلغاء"; no.onclick = () => row.remove();
-  const msg = document.createElement("span"); msg.className = "err";
-  bar.append(go, no, msg); td.append(bar); tr.after(row);
-  return { td, bar, go, no, msg };
-}
-// Runs one step in Salla after the merchant confirms it here (and its amount, when it is about money).
-function askAct(tr, r, kind) {
-  const p = panel(tr, `${STEP[kind].name} لطلب #${r.order_ref}`, STEP[kind].hint, STEP[kind].name);
-  let amount = null;
-  if (kind === "refund" || kind === "credit") {
-    amount = document.createElement("input"); amount.type = "number"; amount.min = "0.01"; amount.step = "0.01"; amount.max = r.value; amount.value = r.value;
-    amount.setAttribute("aria-label", "المبلغ بالريال");
-    const total = document.createElement("span");
-    const show = () => {
-      const v = Number(amount.value);
-      p.go.disabled = !(v > 0 && v <= r.value);
-      p.go.textContent = kind === "refund" ? `إعادة ${amount.value || 0} ريال` : `إرسال رصيد ${credit(r, v || 0)} ريال`;
-      total.textContent = kind === "credit" && r.bonus_percent ? `ريال + هدية ${r.bonus_percent}%` : "ريال";
-    };
-    amount.oninput = show; p.bar.prepend(amount, total); show();
-  }
-  p.go.onclick = async () => {
-    const text = p.go.textContent;
-    p.go.disabled = p.no.disabled = true; if (amount) amount.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ التنفيذ…";
-    try { await post("/act", { id: r.id, kind, amount: amount ? Number(amount.value) : undefined }); await load(); }
-    catch (e) {
-      p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "لم يصلنا رد. حدّث الصفحة وتحقق من حالة الطلب قبل إعادة المحاولة.");
-      p.no.disabled = false; p.go.textContent = text;
-      // Only a clear refusal may be pressed again.
-      if (e.message === "salla_refused" || e.message === "amount_too_high") { p.go.disabled = false; if (amount) amount.disabled = false; }
-    }
-  };
-}
-let notif = null;
-function showCfg(n) {
-  if (!n) return;
-  notif = n;
-  $("cfgWarn").hidden = !!n.email_ready;
-  $("nMerchant").checked = n.notify_merchant;
-  $("nCustomer").checked = n.notify_customer;
-  $("nPhotos").checked = n.require_photos;
-  $("nMail").textContent = n.contact_email ? `(على ${n.contact_email})` : "(لم نجد بريدًا إلكترونيًا لمتجرك في سلة، أضفه من إعدادات المتجر)";
-  if (document.activeElement !== $("instr")) $("instr").value = n.return_instructions || "";
-}
-$("cfgSave").onclick = async () => {
-  $("cfgMsg").textContent = "";
-  try {
-    await post("/settings", { notify_merchant: $("nMerchant").checked, notify_customer: $("nCustomer").checked, require_photos: $("nPhotos").checked, return_instructions: $("instr").value });
-    if (notif) { notif.return_instructions = $("instr").value.trim(); notif.notify_merchant = $("nMerchant").checked; notif.notify_customer = $("nCustomer").checked; }
-    $("cfgMsg").textContent = "تم الحفظ";
-  } catch { $("cfgMsg").textContent = "تعذر الحفظ، حاول مرة أخرى."; }
-};
-// A decision opens a small confirm row with an optional note to the customer.
-function askDecide(tr, r, status, label) {
-  const p = panel(tr,
-    status === "approved" ? `قبول طلب #${r.order_ref}` : status === "rejected" ? `رفض طلب #${r.order_ref}` : `تأكيد استلام المنتج في طلب #${r.order_ref}`,
-    status === "approved"
-      ? ((notif && notif.return_instructions) ? "ستظهر للعميل تعليمات الإرجاع التي حفظتها. يمكنك إضافة ملاحظة خاصة بهذا الطلب." : "لم تحفظ تعليمات إرجاع بعد. اكتب للعميل طريقة إرسال المنتج، أو أضف التعليمات من «التنبيهات وتعليمات الإرجاع».")
-      : status === "rejected" ? "يُفضّل أن تكتب سبب الرفض للعميل." : "ملاحظة اختيارية للعميل.",
-    label, status === "rejected" ? "danger" : "");
-  const ta = document.createElement("textarea"); ta.maxLength = 500; ta.placeholder = "ملاحظة للعميل (اختيارية)";
-  p.td.insertBefore(ta, p.bar);
-  p.go.onclick = async () => {
-    p.go.disabled = p.no.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ الحفظ…";
-    try { await post("/decide", { id: r.id, status, note: ta.value }); await load(); }
-    catch (e) {
-      p.msg.textContent = e.message === "invalid_transition" || e.message === "unauthorized" ? ACT_ERR[e.message] : "تعذر حفظ القرار.";
-      p.go.disabled = p.no.disabled = false; p.go.textContent = label;
-    }
-  };
-  ta.focus();
-}
-(async () => {
-  if (!q.get("token")) {
-    $("err").textContent = "افتح اللوحة من داخل سلة: لوحة التحكم ← التطبيقات ← بدلها.";
-    return;
-  }
-  {
-    try { await bootEmbedded(); }
-    catch (e) {
-      // Show the problem inside the Salla panel instead of closing the page.
-      $("err").textContent = "تعذر التحقق من حسابك في سلة. حدّث الصفحة. (" + (e && e.message || e) + ")";
-      if (embedded) { try { embedded.ready(); } catch (_) {} }
-      return;
-    }
-  }
-  await load();
-  if (embedded) embedded.ready();
-})();
-</script>
+<script src="dash.js?v=3"></script>
 </body>
 </html>

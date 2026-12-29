@@ -1,2 +1,61 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>بدلها</title></head>
-<body style="font-family:Tahoma,sans-serif;text-align:center;padding:40px">الاستبدال والاسترجاع أصبح من داخل المتجر نفسه: اضغط زر «استبدال واسترجاع» في المتجر.</body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="بدلها: تطبيق الاستبدال والاسترجاع لمتاجر سلة. يطلب العميل من داخل متجرك، وتقرر أنت من لوحة واحدة.">
+<title>بدلها | الاستبدال والاسترجاع لمتاجر سلة</title>
+<style>
+  :root { --deep:#004956; --mint:#d2f0e9; --green:#0f766e; --ink:#16302b; --soft:#52645f; --paper:#fbfdfc; --line:#d9e5e1; }
+  * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.9 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; }
+  .in { max-width:1040px; margin:0 auto; padding:0 20px; }
+  header { background:var(--deep); color:#fff; padding:22px 0 64px; }
+  nav { display:flex; align-items:center; gap:20px; flex-wrap:wrap; font-size:15px; } nav b { font-size:21px; margin-inline-end:auto; display:flex; align-items:center; gap:10px; } nav a { color:var(--mint); }
+  h1 { font-size:clamp(32px,6vw,56px); line-height:1.35; margin:56px 0 14px; max-width:15em; }
+  header p { font-size:19px; max-width:34em; color:#dcefec; margin:0 0 26px; }
+  .soon { display:inline-block; background:var(--mint); color:var(--deep); font-weight:700; border-radius:10px; padding:10px 18px; }
+  h2 { font-size:28px; line-height:1.5; margin:0 0 18px; color:var(--deep); }
+  section { padding:52px 0; } section + section { border-top:1px solid var(--line); }
+  .path { list-style:none; margin:34px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:0; counter-reset:n; }
+  .path li { counter-increment:n; padding:18px 18px 0; border-top:4px solid var(--green); position:relative; } .path li::before { content:counter(n); position:absolute; top:-18px; right:18px; width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; display:grid; place-items:center; font-weight:700; font-size:15px; }
+  .path b, dt { display:block; font-size:18px; } .path span, dd { color:var(--soft); font-size:16px; }
+  dl { display:grid; grid-template-columns:1fr 1fr; gap:22px 48px; margin:0; } dt { font-weight:700; } dd { margin:0; }
+  .tbl { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:520px; background:#fff; } th, td { text-align:right; padding:13px 14px; border-bottom:1px solid var(--line); font-size:16px; } thead th { background:var(--mint); color:var(--deep); }
+  details { border-bottom:1px solid var(--line); padding:14px 0; } summary { cursor:pointer; font-weight:700; font-size:18px; } details p { margin:8px 0 0; color:var(--soft); max-width:46em; }
+  footer { background:var(--deep); color:#dcefec; padding:26px 0; font-size:15px; } footer a { color:var(--mint); margin-inline-end:18px; }
+  a:focus-visible, summary:focus-visible { outline:3px solid #3dbd9f; outline-offset:3px; }
+  @media (max-width:760px) { .path { grid-template-columns:1fr; gap:30px; } .path li { padding:4px 52px 0 0; border-top:0; } .path li::before { top:4px; right:0; } dl { grid-template-columns:1fr; } h1 { margin-top:36px; } section { padding:40px 0; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <nav><b><img src="logo.png" width="36" height="36" alt="">بدلها</b><a href="#how">كيف يعمل</a><a href="#plans">الباقات</a><a href="#faq">الأسئلة الشائعة</a></nav>
+  <h1>الإرجاع من داخل متجرك، والقرار من لوحة واحدة</h1>
+  <p>تطبيق الاستبدال والاسترجاع لمتاجر سلة. يقدّم العميل طلبه في دقيقة، وتتابعه أنت من القبول حتى وصول البديل أو عودة المبلغ.</p>
+  <span class="soon">قريبًا في متجر تطبيقات سلة</span>
+</div></header>
+<main class="in">
+  <section id="how"><h2>كيف يعمل</h2><ol class="path">
+    <li><b>العميل يطلب</b><span>يضغط زر «استبدال واسترجاع» في متجرك ويكتب رقم طلبه وجواله.</span></li>
+    <li><b>أنت تقرر</b><span>ترى المنتج والسبب والصور، وتقبل أو ترفض بضغطة.</span></li>
+    <li><b>المنتج يعود</b><span>تصل إلى العميل تعليمات الإرسال، ويضيف رقم الشحنة.</span></li>
+    <li><b>الطلب يكتمل</b><span>ترسل البديل أو الرصيد أو تعيد المبلغ، ويصل إلى العميل إشعار.</span></li>
+  </ol></section>
+  <section><h2>ماذا يقدّم لمتجرك</h2><dl><div><dt>استبدال من مخزونك</dt><dd>يختار العميل المقاس أو اللون من المتوفر في متجرك، والنافد لا يُختار.</dd></div><div><dt>رصيد مع هدية</dt><dd>شجّع العميل على الرصيد بدل المبلغ بهدية تحددها أنت.</dd></div><div><dt>قبول تلقائي بشروطك</dt><dd>حدد الأسباب والقيمة، وما عداها ينتظر قرارك.</dd></div><div><dt>تنبيه من الإرجاع المتكرر</dt><dd>ترى درجة خطورة لكل طلب بناءً على سجل متجرك فقط.</dd></div><div><dt>تذكير قبل فوات الموعد</dt><dd>ننبهك إلى الطلبات المنتظرة وإلى المبالغ التي اقترب موعد إعادتها.</dd></div><div><dt>تقارير واضحة</dt><dd>أسباب الإرجاع، وأكثر المنتجات والمقاسات إرجاعًا، وملف Excel بضغطة.</dd></div></dl></section>
+  <section id="plans"><h2>الباقات</h2><div class="tbl"><table>
+    <thead><tr><th></th><th>المجانية</th><th>الأساسية</th><th>الاحترافية</th></tr></thead><tbody>
+    <tr><th>السعر شهريًا</th><td>مجانًا</td><td>39 ريالًا</td><td>99 ريالًا</td></tr>
+    <tr><th>طلبات الإرجاع في الشهر</th><td>20</td><td>200</td><td>بلا حد</td></tr>
+    <tr><th>تقارير الإرجاع</th><td>غير متوفرة</td><td>متوفرة</td><td>متوفرة</td></tr>
+    <tr><th>كشف الإرجاع المتكرر</th><td>غير متوفر</td><td>غير متوفر</td><td>متوفر</td></tr>
+    <tr><th>رصيد المتجر مع هدية</th><td>غير متوفر</td><td>غير متوفر</td><td>متوفر</td></tr>
+  </tbody></table></div></section>
+  <section id="faq"><h2>الأسئلة الشائعة</h2><details><summary>ما الذي يحتاج إليه العميل ليطلب الإرجاع؟</summary><p>رقم الطلب ورقم الجوال المسجل فيه فقط. يفتح النموذج من زر «استبدال واسترجاع» داخل متجرك، ولا يحتاج إلى حساب ولا تطبيق.</p></details><details><summary>هل يعيد التطبيق المبلغ من تلقاء نفسه؟</summary><p>لا. لا يُعاد أي مبلغ ولا يُرسل أي رصيد إلا إذا ضغطت الزر وأكدت المبلغ. ويمكنك أيضًا تسجيل المبالغ التي أعدتها نقدًا أو بتحويل بنكي.</p></details><details><summary>كيف يحمي بدلها حق العميل؟</summary><p>مدة الإرجاع لا تقل عن 7 أيام من الاستلام، ويبقى استرجاع المبلغ خيارًا ظاهرًا دائمًا. وإذا كان في المنتج عيب أو وصل خطأ فيمكن للعميل طلب الإرجاع بعد هذه المدة أيضًا.</p></details><details><summary>هل أستطيع استثناء بعض المنتجات؟</summary><p>نعم، من إعدادات اللوحة. الاستثناء يشمل تغيير الرأي والمقاس واللون فقط، ويبقى حق العميل محفوظًا عند العيب أو الخطأ.</p></details><details><summary>ماذا يحدث إذا بلغت حد الباقة؟</summary><p>يتوقف استقبال الطلبات الجديدة حتى بداية الشهر التالي أو الترقية، ويُطلب من العميل التواصل معك مباشرة. الطلبات السابقة تبقى كما هي.</p></details><details><summary>هل يعمل النموذج بالإنجليزية؟</summary><p>نعم. إذا كان متجرك معروضًا بلغة غير العربية ظهر النموذج بالإنجليزية. رسائل البريد الإلكتروني بالعربية حاليًا.</p></details><details><summary>أين تُحفظ البيانات؟</summary><p>على خوادم مشفّرة في الاتحاد الأوروبي. لا نحفظ في قاعدة بياناتنا اسم العميل ولا رقم جواله ولا بريده. التفاصيل في سياسة الخصوصية.</p></details><details><summary>كيف أتواصل معكم؟</summary><p>راسلنا على baddilha.sa@gmail.com.</p></details></section>
+</main>
+<footer><div class="in"><a href="privacy.html">سياسة الخصوصية</a><a href="mailto:baddilha.sa@gmail.com">baddilha.sa@gmail.com</a></div></footer>
+</body>
+</html>
