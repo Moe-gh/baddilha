@@ -528,7 +528,7 @@
           photos[n].id = (await post("/photo", { store: store, order: order.value, phone: phone.value, ticket: ticket, data: photos[n].data.split(",")[1] })).id;
         }
         send.textContent = T("جارٍ إرسال طلبك…");
-        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, wanted: other, picks: swaps, photos: photos.map(function (p) { return p.id; }), note: note.value, ticket: ticket });
+        var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, wanted: other, picks: swaps, photos: photos.map(function (p) { return p.id; }), note: note.value, lang: AR ? "ar" : "en", ticket: ticket });
         s2.className = "hide"; s3.className = "ok";
         var mail = d.notifies ? L("، وسنرسلها إلى بريدك الإلكتروني المسجل في المتجر.", ", and we'll email it to the address saved with the store.") : ".";
         if (d.status === "approved") { t3.textContent = T("تمت الموافقة على طلبك"); p3.textContent = L("تجد خطوات إرسال المنتج في صفحة متابعة الطلب", "You'll find how to send the product back on the follow-up page") + mail; }
