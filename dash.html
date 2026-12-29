@@ -311,9 +311,9 @@ function askDecide(tr, r, status, label) {
   const msg = document.createElement("span"); msg.className = "err";
   no.onclick = () => row.remove();
   go.onclick = async () => {
-    go.disabled = true; msg.textContent = "";
+    go.disabled = true; no.disabled = true; msg.textContent = ""; go.textContent = "جاري الحفظ…";
     try { await post("/decide", { id: r.id, status, note: ta.value }); load(); }
-    catch (e) { msg.textContent = e.message === "invalid_transition" ? "حالة الطلب تغيّرت، حدّث الصفحة." : "ما قدرنا نحفظ القرار."; go.disabled = false; }
+    catch (e) { msg.textContent = e.message === "invalid_transition" ? "حالة الطلب تغيّرت، حدّث الصفحة." : "ما قدرنا نحفظ القرار."; go.disabled = false; no.disabled = false; go.textContent = label; }
   };
   bar.append(go, no, msg); td.append(t, h, ta, bar);
   tr.after(row); ta.focus();
