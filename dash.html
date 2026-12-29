@@ -288,6 +288,7 @@ $("cfgSave").onclick = async () => {
   $("cfgMsg").textContent = "";
   try {
     await post("/settings", { notify_merchant: $("nMerchant").checked, notify_customer: $("nCustomer").checked, return_instructions: $("instr").value });
+    if (notif) { notif.return_instructions = $("instr").value.trim(); notif.notify_merchant = $("nMerchant").checked; notif.notify_customer = $("nCustomer").checked; }
     $("cfgMsg").textContent = "انحفظ";
   } catch { $("cfgMsg").textContent = "ما انحفظ، جرّب مرة ثانية."; }
 };
