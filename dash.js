@@ -57,7 +57,8 @@ function showPlan(p) {
   box.append(u);
   if (!unlimited) { const m = document.createElement("span"); m.className = "meter"; const i = document.createElement("i"); i.style.width = Math.min(100, Math.round(p.used / p.limit * 100)) + "%"; m.append(i); box.append(m); }
   const h = document.createElement("span"); h.className = "hint";
-  if (full) h.textContent = "بلغت حد باقتك هذا الشهر، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
+  if (!full && !unlimited && p.used >= p.limit * 0.8) h.textContent = "اقتربت من حد باقتك. بعد بلوغه يتوقف استقبال الطلبات الجديدة حتى بداية الشهر القادم.";
+  else if (full) h.textContent = "بلغت حد باقتك هذا الشهر، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
   else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   if (h.textContent) box.append(h);
@@ -121,6 +122,7 @@ async function load() {
     $("sTodo").textContent = t.unsettled || 0;
     $("sSaved").textContent = t.total ? Math.round((t.kept / t.total) * 100) + "%" : "0%";
     showPlan(d.plan);
+    $("link").hidden = d.connected !== false;
     showRate(t.handled || 0);
     feats = d.plan.features; caps = d.caps || {};
     $("riskStat").hidden = !feats.risk;
@@ -213,9 +215,9 @@ $("xls").onclick = async () => {
     const d = await post("/export", { ...view });
     if (!d.rows.length) $("xlsMsg").textContent = "لا توجد طلبات لحفظها في الملف.";
     else {
-      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["المطلوب", 14], ["المنتج البديل", 26], ["القيمة (ريال)", 13], ["الحالة", 10], ["تاريخ القرار", 12], ["أُعيد للعميل (ريال)", 17], ["رصيد للعميل (ريال)", 18], ["ملاحظة العميل", 32], ["ملاحظتك", 32], ["اكتمل", 9]];
+      const cols = [["رقم الطلب", 14], ["رقم المتابعة", 13], ["تاريخ الطلب", 12], ["المنتج", 32], ["الكمية", 8], ["السبب", 15], ["المطلوب", 14], ["المنتج البديل", 26], ["القيمة", 11], ["العملة", 8], ["فرق سعر البديل", 14], ["الحالة", 10], ["تاريخ القرار", 12], ["أُعيد للعميل", 13], ["رصيد للعميل", 13], ["ملاحظة العميل", 32], ["ملاحظتك", 32], ["اكتمل", 9]];
       const num = (x) => x === null || x === undefined ? "" : Number(x);
-      const rows = d.rows.map((r) => [r.order_ref, r.ref, day(r.created_at), r.items.map((i) => label(i)).join("، "), r.items.reduce((t, i) => t + i.quantity, 0), REASON[r.reason] || r.reason, RES[r.resolution] || r.resolution, r.wanted, num(r.value), STATUS[r.status] || r.status, day(r.decided_at), num(r.refunded), num(r.credited), r.note, r.merchant_note, r.status === "completed" ? (r.settled_at ? "نعم" : "لا") : ""]);
+      const rows = d.rows.map((r) => [r.order_ref, r.ref, day(r.created_at), r.items.map((i) => label(i)).join("، "), r.items.reduce((t, i) => t + i.quantity, 0), REASON[r.reason] || r.reason, RES[r.resolution] || r.resolution, r.wanted, num(r.value), r.currency || "SAR", num(r.price_diff), STATUS[r.status] || r.status, day(r.decided_at), num(r.refunded), num(r.credited), r.note, r.merchant_note, r.status === "completed" ? (r.settled_at ? "نعم" : "لا") : ""]);
       const a = document.createElement("a"), url = URL.createObjectURL(xlsx([cols.map((c) => c[0]), ...rows], cols.map((c) => c[1])));
       a.href = url; a.download = `baddilha-${day(Date.now())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
       if (d.capped) $("xlsMsg").textContent = "يحتوي الملف على أحدث 10 آلاف طلب.";
@@ -290,15 +292,22 @@ function rowOf(r) {
   }
   const rs = cell(RES[r.resolution], "", "المطلوب");
   if (r.wanted) add(rs, "mnote", "البديل المطلوب: " + r.wanted);
-  if (r.value) add(rs, "note", `${r.value} ريال`);
-  if (r.resolution === "credit" && r.bonus_percent && r.value) add(rs, "note", `الرصيد مع هدية ${r.bonus_percent}%: ${credit(r, r.value)} ريال`);
+  if (r.price_diff) add(rs, "due", r.price_diff > 0 ? `البديل أغلى: على العميل ${r.price_diff} ${cur(r)}` : `البديل أرخص: للعميل ${-r.price_diff} ${cur(r)}`);
+  if (r.value) add(rs, "note", `${r.value} ${cur(r)}` + (r.order_total && r.order_total !== r.value ? ` (دفع في الطلب كله ${r.order_total})` : ""));
+  if (PAY[r.pay_method]) add(rs, "note", "الدفع: " + PAY[r.pay_method]);
+  if (r.resolution === "credit" && r.bonus_percent && r.value) add(rs, "note", `الرصيد مع هدية ${r.bonus_percent}%: ${credit(r, r.value)} ${cur(r)}`);
   if (r.resolution === "refund" && r.refund_due_at && !r.settled_at && ["pending", "approved", "completed"].includes(r.status)) {
     const due = new Date(r.refund_due_at), late = due < new Date();
     add(rs, late ? "due late" : "due", (late ? "تأخر الاسترداد! كان آخر موعد " : "يُسترد قبل ") + due.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn"));
   }
+  if (r.resolution === "refund" && r.pay_method === "mada" && r.order_date && !r.settled_at && ["pending", "approved", "completed"].includes(r.status)) {
+    const last = new Date(Date.parse(r.order_date) + 30 * 86400000), gone = last < new Date();
+    if (gone || last - Date.now() < 10 * 86400000) add(rs, gone ? "due late" : "due", gone ? "مضى على الدفع بمدى أكثر من 30 يومًا، وقد ترفض سلة استرداده. أعد المبلغ بتحويل بنكي ثم سجّله." : "الدفع بمدى يُسترد من سلة خلال 30 يومًا من الدفع، أي قبل " + last.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn"));
+  }
   const rk = feats.risk ? cell(RISK[r.risk], `risk ${r.risk}`, "الخطورة") : cell("في الباقة الاحترافية", "locked", "الخطورة");
   if (r.risk_notes) add(rk, "note", r.risk_notes);
   const st = cell(STATUS[r.status], "", "الحالة");
+  if (/^https:\/\/s\.salla\.sa\//.test(r.order_url || "")) { const l = document.createElement("a"); l.href = r.order_url; l.target = "_blank"; l.rel = "noopener noreferrer"; l.textContent = "افتح الطلب في سلة"; l.className = "note"; first.append(l); }
   if (r.status === "completed" && !r.settled_at) add(st, "due", r.resolution === "refund" ? "المبلغ لم يُسجَّل أنه أُعيد إلى العميل" : r.resolution === "credit" ? "الرصيد لم يُرسل إلى العميل" : "البديل لم يُسجَّل أنه أُرسل إلى العميل");
   if (r.customer_tracking) add(st, "mnote", `أرسله العميل برقم شحنة ${r.customer_tracking}` + (r.customer_courier ? ` مع ${r.customer_courier}` : ""));
   if (r.status === "pending" && r.review_reason) add(st, "due", r.review_reason);
@@ -314,22 +323,45 @@ function rowOf(r) {
   if (r.resolution === "exchange" && r.status === "approved") steps.push("ship");
   if (r.swaps && r.swaps.length && (r.actions || []).some((x) => x.kind === "ship" && x.status === "done")) steps.push("deduct");
   for (const k of ["label", "refund", "credit", "ship", "deduct", "restock"]) {
-    const a = (r.actions || []).find((x) => x.kind === k);
+    const every = (r.actions || []).filter((x) => x.kind === k), a = every[every.length - 1];
+    if (k === "refund" && paidOf(r) > 0) { refundRow(tr, r, st, every, a, btn); continue; }
     if (a && a.status === "done") {
       const x = a.result || {};
-      const line = add(st, "done", k === "refund" ? `أُعيد للعميل ${a.amount} ريال${x.manual ? " (سجّلته يدويًا)" : ""}` : k === "ship" ? "أُرسل البديل" + (x.number ? `، الشحنة ${x.number}` : "") + " " : k === "deduct" ? "خُصم البديل من المخزون" : k === "credit" ? `رصيد ${a.amount} ريال${x.code ? "، الرمز " + x.code : " في محفظته"}` : k === "restock" ? "أُعيدت الكمية إلى المخزون" + (x.skipped && x.skipped.length ? "، ما عدا: " + x.skipped.join("، ") : "") : "شحنة الإرجاع جاهزة " + (x.number || ""));
+      const line = add(st, "done", k === "ship" ? "أُرسل البديل" + (x.number ? `، الشحنة ${x.number}` : "") + " " : k === "deduct" ? "خُصم البديل من المخزون" : k === "credit" ? `رصيد ${a.amount} ${cur(r)}${x.code ? "، الرمز " + x.code : " في محفظته"}` : k === "restock" ? "أُعيدت الكمية إلى المخزون" + (x.skipped && x.skipped.length ? "، ما عدا: " + x.skipped.join("، ") : "") : "شحنة الإرجاع جاهزة " + (x.number || ""));
       if ((k === "label" || k === "ship") && x.link) { const l = document.createElement("a"); l.href = x.link; l.target = "_blank"; l.rel = "noopener noreferrer"; l.textContent = " تتبع"; line.append(l); }
     } else if (a && a.status !== "failed") {
       add(st, "due late", `${STEP[k].name}: لم يصلنا رد مؤكد من سلة. تحقق من سلة ثم أخبرنا بما وجدت.`);
       if (a.status === "unknown" || Date.now() - new Date(a.updated_at) > 300000) btn(`ما نتيجة «${STEP[k].name}»؟`, "ok", () => askResolve(tr, r, k));
-    } else if (steps.includes(k) && caps[k] && !((k === "refund" || k === "credit") && !r.value)) {
+    } else if (steps.includes(k) && caps[k] && !(k === "refund" && byHand(r)) && !((k === "refund" || k === "credit") && !r.value)) {
       if (a) add(st, "note", `${STEP[k].name}: لم تُنفَّذ. ${ACT_ERR[a.error] || a.error || "رفضتها سلة"}`);
       btn(STEP[k].name, k === "ship" ? "ok" : "", () => k === "ship" ? askShip(tr, r) : askAct(tr, r, k));
     }
     if ((k === "refund" || k === "credit") && steps.includes(k) && r.value && (!a || a.status === "failed")) btn(k === "refund" ? "أعدت المبلغ بنفسي" : "أرسلت الرصيد بنفسي", "", () => askManual(tr, r, k));
   }
+  if (r.status === "completed" && !r.settled_at && !(r.actions || []).some((x) => ["refund", "credit", "ship", "deduct"].includes(x.kind) && x.status !== "failed")) decide("رفض بعد الفحص", "rejected");
   if (r.status === "approved") btn("طباعة ورقة الإرجاع", "", () => printSlip(r));
   return tr;
+}
+const PAY = { cod: "عند الاستلام", bank: "تحويل بنكي", mada: "مدى", credit_card: "بطاقة ائتمانية", apple_pay: "Apple Pay", google_pay: "Google Pay", stc_pay: "STC Pay", tabby_installment: "تابي", tabby: "تابي", tamara_installment: "تمارا", tamara: "تمارا", mispay_installment: "MISpay", mispay: "MISpay" };
+const cur = (r) => !r.currency || r.currency === "SAR" ? "ريال" : r.currency;
+const byHand = (r) => r.pay_method === "cod" || r.pay_method === "bank";
+const r2 = (n) => Math.round(n * 100) / 100;
+// A refund can be completed in parts, up to what the customer paid for the order.
+const paidOf = (r) => r2((r.actions || []).filter((x) => x.kind === "refund" && x.status === "done").reduce((t, x) => t + Number(x.amount), 0));
+const leftOf = (r) => r2(Math.max(r.value || 0, r.order_total || 0) - paidOf(r));
+const askFor = (r) => { const d = r2((r.value || 0) - paidOf(r)); return d > 0 ? d : leftOf(r); };
+function refundRow(tr, r, st, every, a, btn) {
+  const paid = paidOf(r), parts = every.filter((x) => x.status === "done");
+  add(st, "done", `أُعيد للعميل ${paid} ${cur(r)}` + (parts.length > 1 ? ` على ${parts.length} دفعات` : parts[0].result && parts[0].result.manual ? " (سجّلته يدويًا)" : ""));
+  if (a.status === "running" || a.status === "unknown") {
+    add(st, "due late", "إكمال المبلغ: لم يصلنا رد مؤكد من سلة. تحقق من سلة ثم أخبرنا بما وجدت.");
+    if (a.status === "unknown" || Date.now() - new Date(a.updated_at) > 300000) btn("ما نتيجة «إكمال المبلغ»؟", "ok", () => askResolve(tr, r, "refund"));
+    return;
+  }
+  if (a.status === "failed") add(st, "note", `إكمال المبلغ: لم يُنفَّذ. ${ACT_ERR[a.error] || a.error || "رفضته سلة"}`);
+  if (!(paid < (r.value || 0) || (r.store_fault && leftOf(r) > 0))) return;
+  if (caps.refund && !byHand(r)) btn("إكمال المبلغ", "", () => askAct(tr, r, "refund"));
+  btn("أكملت المبلغ بنفسي", "", () => askManual(tr, r, "refund"));
 }
 // A one-page slip the parcel can carry, printed from a hidden frame so the dashboard itself stays put.
 function printSlip(r) {
@@ -357,8 +389,11 @@ STEP.deduct = { name: "خصم البديل من المخزون", hint: "نخصم
 const ACT_ERR = {
   nothing_to_deduct: "لم يختر العميل البديل من قائمة منتجاتك، فعدّل الكمية من سلة.", bad_tracking: "رقم الشحنة غير صحيح. اكتبه بالأرقام والحروف الإنجليزية فقط.", bad_link: "رابط التتبع يجب أن يبدأ بـ https://",
   newer_request: "قدّم العميل طلبًا أحدث للمنتج نفسه. راجع الطلب الأحدث بدلًا من هذا.", not_done: "سجّلت أنها لم تتم. يمكنك تنفيذها مرة أخرى.", too_many: "محاولات كثيرة، انتظر بضع دقائق.",
-  no_transaction: "لم نجد عملية دفع إلكتروني لهذا الطلب (الدفع نقدًا أو بتحويل). أعد المبلغ يدويًا.",
-  amount_too_high: "المبلغ أكبر من المسموح لهذا الطلب.", no_customer: "لم نجد حساب العميل في سلة.",
+  no_transaction: "لم نجد عملية دفع إلكتروني لهذا الطلب (الدفع نقدًا أو بتحويل). أعد المبلغ بنفسك ثم سجّله.",
+  already_refunded: "أُعيد مبلغ هذا الطلب من سلة من قبل، فلا تدفعه مرة ثانية. اضغط «أعدت المبلغ بنفسي» واختر «من سلة» لتسجيله.",
+  over_remaining: "أُعيد جزء من مبلغ هذا الطلب من قبل، والمتبقي أقل من المبلغ الذي كتبته.",
+  currency_differs: "عملة الدفع تختلف عن عملة الطلب. أعد المبلغ من سلة ثم سجّله هنا.",
+  amount_too_high: "المبلغ أكبر من المتبقي مما دفعه العميل في هذا الطلب.", no_customer: "لم نجد حساب العميل في سلة.",
   nothing_to_restock: "لم نجد المنتج، أو أن مخزونه غير محدود. عدّل الكمية من سلة.", no_shipment: "لا توجد شحنة لهذا الطلب في سلة. رتّب الإرجاع مع شركة الشحن.",
   no_permission: "لا يملك التطبيق صلاحية تنفيذ هذه الخطوة في متجرك.", already_done: "هذه الخطوة نُفّذت من قبل أو قيد التنفيذ. حدّث الصفحة.",
   invalid_transition: "حالة الطلب تغيّرت، حدّث الصفحة.", unclear: "لم يصلنا رد مؤكد من سلة. تحقق من سلة قبل إعادة المحاولة.", unauthorized: "انتهت جلستك. حدّث الصفحة.",
@@ -382,14 +417,16 @@ function askAct(tr, r, kind) {
   const p = panel(tr, `${STEP[kind].name} لطلب #${r.order_ref}`, STEP[kind].hint, STEP[kind].name);
   let amount = null;
   if (kind === "refund" || kind === "credit") {
-    amount = document.createElement("input"); amount.type = "number"; amount.min = "0.01"; amount.step = "0.01"; amount.max = r.value; amount.value = r.value;
-    amount.setAttribute("aria-label", "المبلغ بالريال");
+    amount = document.createElement("input"); amount.type = "number"; amount.min = "0.01"; amount.step = "0.01"; const top = kind === "refund" ? leftOf(r) : r.value; amount.max = top; amount.value = kind === "refund" ? askFor(r) : r.value;
+    amount.setAttribute("aria-label", "المبلغ");
+    if (kind === "refund" && top > askFor(r)) add(p.td, "note", `قيمة المنتجات المرجعة ${r.value} ${cur(r)}. يمكنك زيادة المبلغ حتى ${top} ${cur(r)}، مثلًا لإعادة رسوم الشحن` + (r.store_fault ? " لأن السبب من المتجر." : "."));
+    if (kind === "refund" && /tabby|mispay/.test(r.pay_method || "")) add(p.td, "due", "دُفع هذا الطلب بالتقسيط، وقد لا تتيح سلة استرداده. إذا رفضته فأعده من لوحة شركة التقسيط ثم سجّله هنا.");
     const total = document.createElement("span");
     const show = () => {
       const v = Number(amount.value);
-      p.go.disabled = !(v > 0 && v <= r.value);
-      p.go.textContent = kind === "refund" ? `إعادة ${amount.value || 0} ريال` : `إرسال رصيد ${credit(r, v || 0)} ريال`;
-      total.textContent = kind === "credit" && r.bonus_percent ? `ريال + هدية ${r.bonus_percent}%` : "ريال";
+      p.go.disabled = !(v > 0 && v <= top);
+      p.go.textContent = kind === "refund" ? `إعادة ${amount.value || 0} ${cur(r)}` : `إرسال رصيد ${credit(r, v || 0)} ${cur(r)}`;
+      total.textContent = kind === "credit" && r.bonus_percent ? `${cur(r)} + هدية ${r.bonus_percent}%` : cur(r);
     };
     amount.oninput = show; p.bar.prepend(amount, total); show();
   }
@@ -398,10 +435,10 @@ function askAct(tr, r, kind) {
     p.go.disabled = p.no.disabled = true; if (amount) amount.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ التنفيذ…";
     try { await post("/act", { id: r.id, kind, amount: amount ? Number(amount.value) : undefined }); await load(); }
     catch (e) {
-      p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "لم يصلنا رد. حدّث الصفحة وتحقق من حالة الطلب قبل إعادة المحاولة.");
+      p.msg.textContent = (ACT_ERR[e.message] && e.message === "over_remaining" && e.detail ? `${ACT_ERR.over_remaining} المتبقي ${e.detail} ${cur(r)}.` : ACT_ERR[e.message]) || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "لم يصلنا رد. حدّث الصفحة وتحقق من حالة الطلب قبل إعادة المحاولة.");
       p.no.disabled = false; p.go.textContent = text;
       // Only a clear refusal may be pressed again.
-      if (e.message === "salla_refused" || e.message === "amount_too_high") { p.go.disabled = false; if (amount) amount.disabled = false; }
+      if (e.message === "salla_refused" || e.message === "amount_too_high" || e.message === "over_remaining") { p.go.disabled = false; if (amount) amount.disabled = false; }
     }
   };
 }
@@ -422,10 +459,10 @@ function askShip(tr, r) {
 }
 function askManual(tr, r, kind) {
   const p = panel(tr, kind === "refund" ? `تسجيل إعادة المبلغ لطلب #${r.order_ref}` : `تسجيل إرسال الرصيد لطلب #${r.order_ref}`, "هذا تسجيل فقط، ولا يحوّل أي مبلغ. استخدمه بعد أن تعيد المبلغ إلى العميل خارج التطبيق، وسيصله تأكيد بذلك.", "تسجيل");
-  const a = document.createElement("input"); a.type = "number"; a.min = "0.01"; a.step = "0.01"; a.max = r.value; a.value = r.value; a.setAttribute("aria-label", "المبلغ بالريال");
+  const a = document.createElement("input"); a.type = "number"; a.min = "0.01"; a.step = "0.01"; a.max = kind === "refund" ? leftOf(r) : r.value; a.value = kind === "refund" ? askFor(r) : r.value; a.setAttribute("aria-label", "المبلغ");
   const m = document.createElement("select"); m.setAttribute("aria-label", "الطريقة"); m.style.cssText = "padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit";
-  for (const [v, t] of [["bank", "تحويل بنكي"], ["cash", "نقدًا"], ["other", "طريقة أخرى"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; m.append(o); }
-  const u = document.createElement("span"); u.textContent = "ريال"; p.bar.prepend(a, u, m);
+  for (const [v, t] of [["bank", "تحويل بنكي"], ["cash", "نقدًا"], ["salla", "من سلة"], ["other", "طريقة أخرى"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; m.append(o); }
+  const u = document.createElement("span"); u.textContent = cur(r); p.bar.prepend(a, u, m);
   if (kind === "credit") m.value = "other", m.hidden = true;
   submit(p, "/act", () => ({ id: r.id, kind, amount: Number(a.value), manual: m.value }));
 }
@@ -468,8 +505,9 @@ function showCfg(n, s, total) {
   $("win").value = s.window_days ?? 7; $("bonus").value = s.bonus_percent ?? 10; $("cap").value = s.auto_approve_max || "";
   $("auto").textContent = "";
   for (const k of Object.keys(REASON)) {
-    const l = document.createElement("label"), c = document.createElement("input"), t = document.createElement("span"); l.className = "chk"; c.type = "checkbox"; c.value = k; c.checked = (s.auto_approve_reasons || ["size"]).includes(k); t.textContent = REASON[k]; l.append(c, t); $("auto").append(l);
+    const l = document.createElement("label"), c = document.createElement("input"), t = document.createElement("span"); l.className = "chk"; c.type = "checkbox"; c.value = k; c.checked = (s.auto_approve_reasons || []).includes(k); t.textContent = REASON[k]; l.append(c, t); $("auto").append(l);
   }
+  $("autoWarn").hidden = !!n.return_instructions;
   $("replies").value = myReplies().join("\n");
   $("exWords").value = (s.excluded_words || []).join("، ");
   excluded = [...(s.excluded_products || [])]; showExcluded();
@@ -519,7 +557,7 @@ function askDecide(tr, r, status, label) {
     status === "approved" ? `قبول طلب #${r.order_ref}` : status === "rejected" ? `رفض طلب #${r.order_ref}` : `تأكيد استلام المنتج في طلب #${r.order_ref}`,
     status === "approved"
       ? ((notif && notif.return_instructions) ? "ستظهر للعميل تعليمات الإرجاع التي حفظتها. يمكنك إضافة ملاحظة خاصة بهذا الطلب." : "لم تحفظ تعليمات إرجاع بعد. اكتب للعميل طريقة إرسال المنتج، أو أضف التعليمات من «الإعدادات».")
-      : status === "rejected" ? "يُفضّل أن تكتب سبب الرفض للعميل." : "ملاحظة اختيارية للعميل.",
+      : status === "rejected" ? (r.status === "completed" ? "اكتب للعميل ما وجدته عند فحص المنتج، ورتّب معه إعادته إليه." : "يُفضّل أن تكتب سبب الرفض للعميل.") : "يصل إلى العميل أنك استلمت المنتج. افحصه بعد ذلك: إذا كان سليمًا فأكمل الطلب، وإلا فاضغط «رفض بعد الفحص».",
     label, status === "rejected" ? "danger" : "");
   const ta = noteBox(p.td, p.bar);
   p.go.onclick = async () => {

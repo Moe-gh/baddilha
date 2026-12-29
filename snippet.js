@@ -9,13 +9,15 @@
     too_many: "محاولات كثيرة، حاول مجددًا بعد قليل.",
     no_items: "اختر منتجًا واحدًا على الأقل.",
     no_res: "اختر ما تفضله: استبدال أو رصيد أو استرجاع.",
-    out_of_window: "انتهت مدة الإرجاع لهذا السبب. إذا كان في المنتج عيب فاختر «فيه عيب أو تلف».",
+    out_of_window: "انتهت مدة الإرجاع لهذا السبب. للاستفسار تواصل مع المتجر.",
     invalid_input: "بعض البيانات ناقصة.",
     challenge_failed: "انتهت صلاحية الجلسة، ابحث عن طلبك مرة أخرى.",
     limit_reached: "استقبال طلبات الإرجاع الإلكترونية متوقف مؤقتًا في هذا المتجر. تواصل مع المتجر مباشرة، وحقك في الإرجاع محفوظ.",
     already_requested: "سبق تقديم طلب إرجاع لهذه الكمية. يمكنك متابعته من «طلباتك السابقة» في الأعلى.",
     order_limit: "بلغ هذا الطلب الحد الأعلى من طلبات الإرجاع. تواصل مع المتجر مباشرة.",
     order_not_ready: "لم يصلك الطلب بعد. يمكنك طلب الإرجاع من هنا بعد استلامه.",
+    order_unpaid: "لم يكتمل دفع هذا الطلب، فلا يمكن طلب إرجاعه.",
+    retry: "تعذر التحقق من طلبك الآن. حاول مرة أخرى بعد قليل.",
     order_closed: "هذا الطلب ملغى أو مسترجع، فلا يمكن طلب إرجاعه. للاستفسار تواصل مع المتجر.",
     wanted_required: "اكتب المقاس أو المنتج البديل الذي تريده.",
     pick_required: "اختر البديل لكل منتج.",
@@ -35,7 +37,7 @@
     "محاولات كثيرة، حاول مجددًا بعد قليل.": "Too many attempts. Please try again in a little while.",
     "اختر منتجًا واحدًا على الأقل.": "Choose at least one product.",
     "اختر ما تفضله: استبدال أو رصيد أو استرجاع.": "Choose what you prefer: exchange, store credit or refund.",
-    "انتهت مدة الإرجاع لهذا السبب. إذا كان في المنتج عيب فاختر «فيه عيب أو تلف».": "The return period for this reason has ended. If the product is faulty, choose “Faulty or damaged”.",
+    "انتهت مدة الإرجاع لهذا السبب. للاستفسار تواصل مع المتجر.": "The return period for this reason has ended. Please contact the store with any questions.",
     "بعض البيانات ناقصة.": "Some details are missing.",
     "انتهت صلاحية الجلسة، ابحث عن طلبك مرة أخرى.": "Your session has expired. Please find your order again.",
     "استقبال طلبات الإرجاع الإلكترونية متوقف مؤقتًا في هذا المتجر. تواصل مع المتجر مباشرة، وحقك في الإرجاع محفوظ.": "This store isn't taking online return requests right now. Please contact the store directly; your right to return is not affected.",
@@ -52,6 +54,13 @@
     "تغيّرت حالة الطلب قبل قليل. ابحث عن طلبك مرة أخرى لترى الجديد.": "This request has just been updated. Find your order again to see the latest status.",
     "رقم الشحنة غير صحيح. اكتبه بالأرقام والحروف الإنجليزية فقط.": "This tracking number isn't valid. Use English letters and numbers only.",
     "حدث خطأ، حاول مرة أخرى.": "Something went wrong. Please try again.",
+    "لم يكتمل دفع هذا الطلب، فلا يمكن طلب إرجاعه.": "Payment for this order isn't complete, so it can't be returned.",
+    "تعذر التحقق من طلبك الآن. حاول مرة أخرى بعد قليل.": "We couldn't check your order right now. Please try again in a little while.",
+    "حقك دائمًا: يتواصل معك المتجر ليعيد إليك المبلغ خلال 14 يومًا من طلبك.": "Always your right: the store contacts you to return your money within 14 days of your request.",
+    " يُستخدم مرة واحدة، ولا يُعاد ما يتبقى منه.": " It is used once, and any unused amount is not returned.",
+    "استلم المتجر المنتج، وسيكمل طلبك بعد فحصه.": "The store received the product and will complete your request after checking it.",
+    "إذا اختلف السعر فسيتواصل معك المتجر بشأن الفرق.": "If the price differs, the store will contact you about the difference.",
+    "جارٍ البحث…": "Searching…",
     "قيد المراجعة": "Under review", "مقبول": "Accepted", "مرفوض": "Declined", "مكتمل": "Completed", "ملغى": "Cancelled",
     "استبدال": "Exchange", "رصيد في المتجر": "Store credit", "استرجاع المبلغ": "Refund",
     "استبدال واسترجاع": "Returns & exchanges", "إغلاق": "Close", "استبدال أو استرجاع طلب": "Return or exchange an order",
@@ -68,7 +77,7 @@
     "متابعة طلباتي": "Follow my requests", "طلباتك السابقة على هذا الطلب": "Your earlier requests for this order", "طلب جديد": "New request",
     "المتجر يراجع طلبك.": "The store is reviewing your request.", "سيتواصل معك المتجر لتوضيح خطوات إرسال المنتج.": "The store will contact you about how to send the product back.",
     "لم يتم قبول الطلب. للاستفسار تواصل مع المتجر.": "This request wasn't accepted. Please contact the store with any questions.", "اكتمل الطلب.": "This request is complete.", "ألغيت هذا الطلب.": "You cancelled this request.",
-    "تتبع الشحنة": "Track shipment", "إلغاء الطلب": "Cancel request", "اضغط مرة أخرى لتأكيد الإلغاء": "Press again to confirm cancelling", "طباعة ورقة الإرجاع": "Print return slip",
+    "تتبع الشحنة": "Track shipment", "إلغاء طلب الإرجاع": "Cancel return request", "اضغط مرة أخرى لتأكيد الإلغاء": "Press again to confirm cancelling", "طباعة ورقة الإرجاع": "Print return slip",
     "أرسلت المنتج؟ أضف رقم الشحنة ليتابعها المتجر:": "Sent the product? Add the tracking number so the store can follow it:", "رقم الشحنة": "Tracking number", "شركة الشحن (اختياري)": "Courier (optional)", "حفظ رقم الشحنة": "Save tracking number",
     "الطلب أقدم من مدة الضمان (سنتين).": "This order is older than the warranty period (two years).", "المشكلة من المتجر، فلا تتحمل أي تكلفة، والمنتج مشمول بالضمان.": "This is the store's responsibility: you pay nothing and the product is under warranty.",
     "انتهت مدة الإرجاع لتغيير الرأي. إذا كان في المنتج عيب أو وصلك منتج خاطئ، فاختر السبب الصحيح.": "The period for change-of-mind returns has ended. If the product is faulty or wrong, choose the correct reason.",
@@ -76,7 +85,7 @@
     "صور": "Photos", "إضافة صور": "Add photos", "حذف الصورة": "Remove photo", "صورة مرفقة": "Attached photo", "جارٍ جلب الخيارات المتوفرة…": "Loading available options…", "اختر": "Choose", "منتج آخر (اكتبه)": "Something else (write it)",
     "سبق تقديم طلبات إرجاع لكل منتجات هذا الطلب. تابعها في الأعلى.": "Returns were already requested for everything in this order. Follow them above.", "لا توجد في هذا الطلب منتجات قابلة للإرجاع.": "Nothing in this order can be returned.",
     "الكمية": "Quantity", " سبق طلب إرجاعه": " Already requested", " لا يُرجَع إلا لعيب أو خطأ": " Returnable only if faulty or wrong", "جارٍ رفع الصور…": "Uploading photos…", "جارٍ إرسال طلبك…": "Sending your request…",
-    "تمت الموافقة على طلبك": "Your request is accepted", "وصل طلبك": "We received your request"
+    "تم قبول طلب الإرجاع": "Your request is accepted", "استلمنا طلب الإرجاع": "We received your request"
   };
   function T(x) { return AR ? x : (Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x); }
   function L(ar, en) { return AR ? ar : en; }
@@ -88,7 +97,7 @@
     ".ov.on{display:flex}@media(min-width:600px){.ov{align-items:center}}" +
     ".box{background:#fff;width:100%;max-width:460px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px;text-align:start}@media(min-width:600px){.box{border-radius:16px}}" +
     ".hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hd b{font-size:17px}.x{background:none;border:0;font-size:22px;cursor:pointer;color:#5f6f6b}" +
-    "label{display:block;font-weight:600;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #dfe7e4;border-radius:10px;font:inherit;background:#fff;color:inherit}textarea{min-height:64px}" +
+    "label{display:block;font-weight:600;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #dfe7e4;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:inherit}textarea{min-height:64px}" +
     ".go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.6}" +
     ".it{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #dfe7e4;border-radius:10px;margin-top:6px}.it img{width:42px;height:42px;object-fit:cover;border-radius:8px}.it input[type=checkbox]{width:auto}.it .q{width:64px;margin-inline-start:auto}" +
     ".op{display:block;border:1.5px solid #dfe7e4;border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;font-weight:400}.op input{width:auto;margin-inline-end:6px}.op small{display:block;color:#5f6f6b;margin-top:2px}" +
@@ -135,6 +144,7 @@
 
   // Arabic day count: يوم، يومين، 7 أيام، 14 يومًا.
   function days(n) { if (!AR) return n + (n === 1 ? " day" : " days"); return n === 1 ? "يوم" : n === 2 ? "يومين" : n + (n % 100 >= 3 && n % 100 <= 10 ? " أيام" : n % 100 >= 11 ? " يومًا" : " يوم"); }
+  function cur(c) { return !c || c === "SAR" ? L("ريال", "SAR") : c; }
   function label(i) { return i.name + (i.options ? " (" + i.options + ")" : "") + (i.quantity > 1 ? " × " + i.quantity : ""); }
   // Redraw the picture smaller as JPEG: quick to send, and the copy carries no location data.
   function shrink(file) {
@@ -180,10 +190,10 @@
 
     // step 1
     var s1 = el("div");
-    var order = el("input", { inputmode: "numeric", placeholder: "رقم الطلب" });
-    var phone = el("input", { inputmode: "tel", placeholder: "05xxxxxxxx" });
+    var order = el("input", { inputmode: "numeric", placeholder: "رقم الطلب", "aria-label": "رقم الطلب" });
+    var phone = el("input", { inputmode: "tel", placeholder: "05xxxxxxxx", "aria-label": "رقم الجوال المسجل في الطلب" });
     var find = el("button", { cls: "go", type: "button", text: "ابحث عن طلبي" });
-    var e1 = el("div", { cls: "err" });
+    var e1 = el("div", { cls: "err", role: "alert" });
     var pv = el("details", { cls: "pv" }, [el("summary", { text: "كيف نتعامل مع بياناتك؟" }), el("p", { text: L(
       "لا نحفظ اسمك ولا رقم جوالك. نستخدم رقمك للتأكد من أن الطلب لك، ونحفظ منه بصمة مشفّرة تكشف الإرجاع المتكرر. " +
       "نحفظ تفاصيل طلب الإرجاع (رقم الطلب، المنتج، السبب، اختيارك، ورقم الشحنة إن أضفته) ليعالجه المتجر، وتُحذف تلقائيًا بعد سنتين. " +
@@ -206,7 +216,7 @@
     var form = el("div");
     var stop = el("div", { cls: "info w hide", text: ERR.limit_reached });
     var items = el("div");
-    var reason = el("select");
+    var reason = el("select", { "aria-label": "السبب" });
     [["size", "المقاس غير مناسب"], ["color", "اللون مختلف عن المتوقع"], ["defect", "فيه عيب أو تلف"], ["not_as_described", "لا يطابق الوصف"], ["wrong_item", "وصلني منتج خاطئ"], ["changed_mind", "غيرت رأيي"]]
       .forEach(function (o) { reason.appendChild(el("option", { value: o[0], text: o[1] })); });
     var info = el("div", { cls: "info" });
@@ -219,15 +229,16 @@
     }
     var bonusTag = el("span", { cls: "tag" });
     var creditOpt = opt("credit", "رصيد في المتجر", "اختياري: رصيد تستخدمه في طلب آخر.", bonusTag);
+    var refundOpt = opt("refund", "استرجاع المبلغ", "حقك دائمًا: يعود إليك المبلغ بطريقة الدفع نفسها خلال 14 يومًا من طلبك.");
     var opts = el("div", null, [
       opt("exchange", "استبدال", "نرسل لك المقاس أو المنتج الذي تريده بدلًا من القديم.", el("span", { cls: "tag", text: "الأسرع" })),
       creditOpt,
-      opt("refund", "استرجاع المبلغ", "حقك دائمًا: يعود إليك المبلغ بطريقة الدفع نفسها خلال 14 يومًا من طلبك.")
+      refundOpt
     ]);
     var wanted = el("input", { maxlength: "200", placeholder: "مثال: القميص نفسه بمقاس L" });
     var picks = el("div");
     var typedBox = el("div", null, [el("small", { cls: "pv", text: "اكتب البديل الذي تريده:" }), wanted]);
-    var wantedBox = el("div", { cls: "hide" }, [el("label", { text: "ما البديل الذي تريده؟" }), picks, typedBox]);
+    var wantedBox = el("div", { cls: "hide" }, [el("label", { text: "ما البديل الذي تريده؟" }), picks, typedBox, el("small", { cls: "pv", text: "إذا اختلف السعر فسيتواصل معك المتجر بشأن الفرق." })]);
     var choices = {}, turn = 0; // choices: item id -> sizes/colours the store has for that product
     var photos = [];
     // The browser writes its own file button in the device's language, so ours opens it instead.
@@ -240,14 +251,14 @@
     var back = el("button", { cls: "back", type: "button", text: "→ البحث عن طلب آخر" });
     var note = el("textarea", { maxlength: "500", placeholder: "ملاحظة (اختيارية). لا تكتب رقم جوالك أو أي بيانات شخصية" });
     var send = el("button", { cls: "go", type: "button", text: "أرسل الطلب" });
-    var e2 = el("div", { cls: "err" });
+    var e2 = el("div", { cls: "err", role: "alert" });
     [el("label", { text: "ما المنتج الذي تريد إرجاعه أو استبداله؟" }), items, el("label", { text: "السبب" }), reason, info,
       photoBox, el("label", { text: "ماذا تفضل؟" }), opts, wantedBox, el("label", { text: "ملاحظة" }), note, send, e2].forEach(function (n) { form.appendChild(n); });
     [back, track, stop, form].forEach(function (n) { s2.appendChild(n); });
 
     // step 3
     var s3 = el("div", { cls: "ok hide" });
-    var t3 = el("b", { text: "وصل طلبك" });
+    var t3 = el("b", { text: "استلمنا طلب الإرجاع" });
     var p3 = el("p");
     var r3 = el("p", { cls: "pv" });
     var again = el("button", { cls: "go", type: "button", text: "متابعة طلباتي" });
@@ -280,7 +291,7 @@
     function mine(r, extra) { var b = { store: store, order: order.value, phone: phone.value, ticket: ticket, ref: r.ref }; for (var k in extra) b[k] = extra[k]; return b; }
     // Asks twice, because cancelling can't be undone (a new request can be sent instead).
     function cancelButton(r) {
-      var b = el("button", { cls: "mini bad", type: "button", text: "إلغاء الطلب" }), e = el("div", { cls: "err" }), sure = false;
+      var b = el("button", { cls: "mini bad", type: "button", text: "إلغاء طلب الإرجاع" }), e = el("div", { cls: "err" }), sure = false;
       b.addEventListener("click", async function () {
         if (!sure) { sure = true; b.textContent = T("اضغط مرة أخرى لتأكيد الإلغاء"); return; }
         b.disabled = true;
@@ -324,8 +335,11 @@
           el("div", { text: r.items.map(label).join(L("، ", ", ")) + " · " + T(RS[r.resolution] || "") + (r.wanted ? ": " + r.wanted : "") })
         ]);
         var msg = r.status === "pending" ? "المتجر يراجع طلبك." : r.status === "approved" ? (r.instructions ? L("خطوات إرسال المنتج:\n", "How to send the product back:\n") + r.instructions : "سيتواصل معك المتجر لتوضيح خطوات إرسال المنتج.")
-          : r.status === "rejected" ? "لم يتم قبول الطلب. للاستفسار تواصل مع المتجر." : r.status === "cancelled" ? "ألغيت هذا الطلب." : "اكتمل الطلب.";
+          : r.status === "rejected" ? "لم يتم قبول الطلب. للاستفسار تواصل مع المتجر." : r.status === "cancelled" ? "ألغيت هذا الطلب." : r.settled === false ? "استلم المتجر المنتج، وسيكمل طلبك بعد فحصه." : "اكتمل الطلب.";
         box.appendChild(el("div", { cls: "m", text: msg }));
+        if (r.price_diff && ["pending", "approved"].indexOf(r.status) >= 0) box.appendChild(el("div", { cls: "m", text: r.price_diff > 0
+          ? L("سعر البديل أعلى بمقدار ", "The replacement costs more by ") + r.price_diff + " " + cur(r.currency) + L("، وسيتواصل معك المتجر لدفع الفرق.", ". The store will contact you about paying the difference.")
+          : L("سعر البديل أقل بمقدار ", "The replacement costs less by ") + -r.price_diff + " " + cur(r.currency) + L("، وسيتواصل معك المتجر لإعادة الفرق.", ". The store will contact you about returning the difference.") }));
         if (r.label) {
           var l = el("div", { cls: "m", text: L("شحنة الإرجاع جاهزة", "Your return shipment is ready") + (r.label.courier ? L(" مع ", " with ") + r.label.courier : "") + (r.label.number ? L("، رقمها ", ", number ") + r.label.number : "") + ". " });
           if (r.label.link && /^https:\/\//.test(r.label.link)) l.appendChild(el("a", { cls: "lnk", href: r.label.link, target: "_blank", rel: "noopener", text: "تتبع الشحنة" }));
@@ -334,9 +348,9 @@
         if (r.refund) {
           var how = { cash: L("نقدًا", "in cash"), bank: L("بتحويل بنكي", "by bank transfer"), other: "" }[r.refund.method];
           if (how === undefined) how = L("بطريقة الدفع نفسها", "to the same payment method");
-          box.appendChild(el("div", { cls: "m", text: L("أُعيد إليك " + r.refund.amount + " ريال ", "You were refunded SAR " + r.refund.amount + " ") + how + L(".", ".") + (r.refund.method === "cash" ? "" : L(" قد يستغرق البنك بضعة أيام.", " Your bank may take a few days.")) }));
+          box.appendChild(el("div", { cls: "m", text: L("أُعيد إليك ", "You were refunded ") + r.refund.amount + " " + cur(r.currency) + " " + how + L(".", ".") + (r.refund.method === "cash" ? "" : L(" قد يستغرق البنك بضعة أيام.", " Your bank may take a few days.")) }));
         }
-        if (r.credit) box.appendChild(el("div", { cls: "m", text: L("رصيدك " + r.credit.amount + " ريال", "Your credit: SAR " + r.credit.amount) + (r.credit.code
+        if (r.credit) box.appendChild(el("div", { cls: "m", text: L("رصيدك ", "Your credit: ") + r.credit.amount + " " + cur(r.currency) + (r.credit.code
           ? L(". رمز الخصم: " + r.credit.code + "\nاستخدمه مرة واحدة قبل " + r.credit.expires + "، وإذا كان طلبك أقل من الرصيد فلا يُعاد الباقي.", ". Discount code: " + r.credit.code + "\nUse it once before " + r.credit.expires + ". If your order costs less, the rest is not returned.")
           : r.credit.wallet ? L(" أُضيف إلى محفظتك في المتجر.", ", added to your wallet in the store.") : L(". للاستفسار عنه تواصل مع المتجر.", ". Contact the store with any questions about it.")) }));
         if (r.ship) {
@@ -422,7 +436,7 @@
         var s = el("select", { "data-id": i.id, "aria-label": L("البديل عن ", "Replacement for ") + label({ name: i.name, options: i.options }) });
         s.appendChild(el("option", { value: "", text: "اختر" }));
         list.forEach(function (v) {
-          var o = el("option", { value: String(v.id), text: v.name + (v.available ? "" : L(" (نفد)", " (sold out)")) });
+          var o = el("option", { value: String(v.id), text: v.name + (!v.available ? L(" (نفد)", " (sold out)") : v.diff ? " (" + (v.diff > 0 ? "+" : "-") + Math.abs(v.diff) + " " + cur(found.currency) + ")" : "") });
           if (!v.available) o.disabled = true;
           s.appendChild(o);
         });
@@ -448,13 +462,14 @@
     back.addEventListener("click", restart);
     again.addEventListener("click", function () { restart(); find.click(); });
     reason.addEventListener("change", function () { showInfo(); showPicks(); });
-    btn.addEventListener("click", function () { ov.className = "ov on"; });
+    btn.addEventListener("click", function () { ov.className = "ov on"; close.focus(); });
+    ov.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { hide(); btn.focus(); } });
     function hide() { ov.className = "ov"; if (s3.className === "ok") restart(); }
     close.addEventListener("click", hide);
     ov.addEventListener("click", function (ev) { if (ev.target === ov) hide(); });
 
     find.addEventListener("click", async function () {
-      e1.textContent = ""; find.disabled = true;
+      e1.textContent = ""; find.disabled = true; find.textContent = T("جارٍ البحث…");
       try {
         var pow = await solvePuzzle();
         var d = await post("/lookup", { store: store, order: order.value, phone: phone.value, pow: pow });
@@ -462,7 +477,8 @@
         ticket = d.ticket || "";
         bonusTag.textContent = "+" + d.bonus_percent + L("% هدية", "% gift");
         bonusTag.className = d.bonus_percent > 0 ? "tag" : "hide";
-        creditOpt.querySelector("small").textContent = T(d.bonus_percent > 0 ? "اختياري: رصيد تستخدمه في طلب آخر، مع هدية إضافية." : "اختياري: رصيد تستخدمه في طلب آخر.");
+        creditOpt.querySelector("small").textContent = T(d.bonus_percent > 0 ? "اختياري: رصيد تستخدمه في طلب آخر، مع هدية إضافية." : "اختياري: رصيد تستخدمه في طلب آخر.") + (d.credit_once ? T(" يُستخدم مرة واحدة، ولا يُعاد ما يتبقى منه.") : "");
+        refundOpt.querySelector("small").textContent = T(d.refund_by_hand ? "حقك دائمًا: يتواصل معك المتجر ليعيد إليك المبلغ خلال 14 يومًا من طلبك." : "حقك دائمًا: يعود إليك المبلغ بطريقة الدفع نفسها خلال 14 يومًا من طلبك.");
         // Store credit is offered only on plans that include it.
         creditOpt.className = d.credit_allowed === false ? "op hide" : "op";
         if (d.credit_allowed === false) creditOpt.querySelector("input").checked = false;
@@ -495,7 +511,7 @@
         showInfo();
         s1.className = "hide"; s2.className = "";
       } catch (e) { e1.textContent = T(ERR[e.message] || "حدث خطأ، حاول مرة أخرى."); }
-      find.disabled = false;
+      find.disabled = false; find.textContent = T("ابحث عن طلبي");
     });
 
     send.addEventListener("click", async function () {
@@ -531,8 +547,8 @@
         var d = await post("/create", { store: store, order: order.value, phone: phone.value, items: chosen, reason: reason.value, resolution: res.value, wanted: other, picks: swaps, photos: photos.map(function (p) { return p.id; }), note: note.value, lang: AR ? "ar" : "en", ticket: ticket });
         s2.className = "hide"; s3.className = "ok";
         var mail = d.notifies ? L("، وسنرسلها إلى بريدك الإلكتروني المسجل في المتجر.", ", and we'll email it to the address saved with the store.") : ".";
-        if (d.status === "approved") { t3.textContent = T("تمت الموافقة على طلبك"); p3.textContent = L("تجد خطوات إرسال المنتج في صفحة متابعة الطلب", "You'll find how to send the product back on the follow-up page") + mail; }
-        else { t3.textContent = T("وصل طلبك"); p3.textContent = L("سيراجع المتجر طلبك، وستجد النتيجة في صفحة متابعة الطلب", "The store will review your request. You'll find the result on the follow-up page") + mail; }
+        if (d.status === "approved") { t3.textContent = T("تم قبول طلب الإرجاع"); p3.textContent = L("تجد خطوات إرسال المنتج في صفحة متابعة الطلب", "You'll find how to send the product back on the follow-up page") + mail; }
+        else { t3.textContent = T("استلمنا طلب الإرجاع"); p3.textContent = L("سيراجع المتجر طلبك، وستجد النتيجة في صفحة متابعة الطلب", "The store will review your request. You'll find the result on the follow-up page") + mail; }
         r3.textContent = d.ref ? L("رقم المتابعة: " + d.ref + ". يمكنك متابعة طلبك من الزر نفسه برقم طلبك ورقم جوالك.", "Reference: " + d.ref + ". Follow your request from the same button with your order number and mobile number.") : "";
       } catch (e) {
         if (e.message === "challenge_failed") { restart(); e1.textContent = T(ERR.challenge_failed); }
