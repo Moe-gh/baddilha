@@ -196,7 +196,7 @@
       "We keep the details of the return request (order number, product, reason, your choice, and the tracking number if you add it) so the store can handle it; they are deleted automatically after two years. " +
       "The store sees only the number of returns you requested from it. Only the store sees photos you attach, and they are deleted 90 days after the request is closed. " +
       "Data is stored encrypted on servers in Germany (EU). " +
-      "We email you updates (in Arabic) at the address saved with the store, which we read from the store when sending. We don't keep it in our database, but a copy of each message stays in Baddilha's sending mailbox (Gmail). " +
+      "We email you updates at the address saved with the store, which we read from the store when sending. We don't keep it in our database, but a copy of each message stays in Baddilha's sending mailbox (Gmail). " +
       "We never sell your data or share it for marketing. Questions? Contact the store or baddilha.sa@gmail.com") })]);
     [el("p", { cls: "pv", text: "افتح طلب إرجاع جديد أو تابع طلبًا سابقًا برقم طلبك ورقم جوالك." }), el("label", { text: "رقم الطلب" }), order, el("label", { text: "رقم الجوال المسجل في الطلب" }), phone, find, e1, pv].forEach(function (n) { s1.appendChild(n); });
 
