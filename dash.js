@@ -6,6 +6,18 @@ const q = new URLSearchParams(location.search);
 let auth = null;
 let embedded = null;
 
+// Tells our server when this page itself breaks. Refusals the server already knows about and lost
+// connections are not faults. No order, customer or store details are added.
+let reports = 0;
+function report(at, e) {
+  if (!e || e.api || reports >= 5 || /Failed to fetch|NetworkError|Load failed/i.test(e.message || "")) return;
+  reports++;
+  const x = { at, name: String(e.name || "Error").slice(0, 60), message: String(e.message || e).slice(0, 500), stack: String(e.stack || "").slice(0, 5000) };
+  fetch(API + "/error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(x) }).catch(() => {});
+}
+addEventListener("error", (e) => { if (e.error) report("page", e.error); });
+addEventListener("unhandledrejection", (e) => report("promise", e.reason));
+
 function loadSdk() {
   // The SDK's browser build reads process.env.NODE_ENV (left over from its bundler); without this
   // shim its message handler throws and init() never resolves. "production" also turns on its
@@ -16,7 +28,7 @@ function loadSdk() {
     s.src = "https://unpkg.com/@salla.sa/embedded-sdk@0.2.7/dist/umd/index.js";
     s.integrity = "sha384-vC+7QSu8G7BKrTkRz/qmsDFFRjUT9hLAooZSc2FGaeToAWibCx+lPG4gjcfRRpwn";
     s.crossOrigin = "anonymous";
-    s.onload = ok; s.onerror = fail;
+    s.onload = ok; s.onerror = () => fail(new Error("sdk_not_loaded"));
     document.head.append(s);
   });
 }
@@ -84,10 +96,10 @@ async function post(path, body, again) {
   const r = await fetch(API + path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && !again) { // the 2-hour session ended: open a new one and repeat the request once
-    try { await openSession(); } catch (_e) { throw new Error("unauthorized"); }
+    try { await openSession(); } catch (_e) { throw Object.assign(new Error("unauthorized"), { api: true }); }
     return post(path, body, true);
   }
-  if (!r.ok) { const e = new Error(d.error || "server_error"); e.detail = d.detail || ""; throw e; }
+  if (!r.ok) { const e = new Error(d.error || "server_error"); e.api = true; e.detail = d.detail || ""; throw e; }
   return d;
 }
 
@@ -146,10 +158,11 @@ async function loadReport() {
     bars($("byReason"), r.byReason || {}, REASON); bars($("byProduct"), r.byProduct || {}); bars($("byOption"), r.byOption || {});
     bars($("byMonth"), (r.byMonth || []).map((x) => [MONTH(x.m), x.c]));
     $("repSum").textContent = `عدد الطلبات ${r.total}، المقبولة ${r.approved}، المرفوضة ${r.rejected}. بقي في متجرك ${Math.round(r.saved)} ريال، وقيمة طلبات الاسترداد المقبولة ${Math.round(r.refunded)} ريال.`;
-  } catch (e) { $("repSum").textContent = "تعذر تحميل التقرير، حاول مرة أخرى."; }
+  } catch (e) { report("report", e); $("repSum").textContent = "تعذر تحميل التقرير، حاول مرة أخرى."; }
 }
 $("per").onchange = loadReport;
 function failed(e) {
+  report("load", e);
   $("err").textContent = e.message === "unauthorized" ? "انتهت جلستك. حدّث الصفحة." : e.message === "too_many" ? "طلبات كثيرة. انتظر بضع دقائق ثم حدّث الصفحة." : "حدث خطأ في التحميل. حدّث الصفحة.";
 }
 $("more").onclick = async () => {
@@ -222,7 +235,7 @@ $("xls").onclick = async () => {
       a.href = url; a.download = `baddilha-${day(Date.now())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
       if (d.capped) $("xlsMsg").textContent = "يحتوي الملف على أحدث 10 آلاف طلب.";
     }
-  } catch (e) { $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر بضع دقائق." : "تعذر تجهيز الملف، حاول مرة أخرى."; }
+  } catch (e) { report("export", e); $("xlsMsg").textContent = e.message === "too_many" ? "طلبت الملف مرات كثيرة. انتظر بضع دقائق." : "تعذر تجهيز الملف، حاول مرة أخرى."; }
   b.disabled = false; b.textContent = "تحميل Excel";
 };
 function draw(more) {
@@ -256,7 +269,7 @@ function askBulk(status) {
   go.onclick = async () => {
     go.disabled = true;
     try { await post("/decide", { ids: [...chosen].slice(0, 50), status, note: ta.value }); chosen.clear(); await load(); }
-    catch (e) { msg.textContent = ACT_ERR[e.message] || "تعذر حفظ القرار."; go.disabled = false; }
+    catch (e) { report("action", e); msg.textContent = ACT_ERR[e.message] || "تعذر حفظ القرار."; go.disabled = false; }
   };
 }
 $("bulkOk").onclick = () => askBulk("approved");
@@ -437,6 +450,7 @@ function askAct(tr, r, kind) {
     p.go.disabled = p.no.disabled = true; if (amount) amount.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ التنفيذ…";
     try { await post("/act", { id: r.id, kind, amount: amount ? Number(amount.value) : undefined }); await load(); }
     catch (e) {
+      report("action", e);
       p.msg.textContent = (ACT_ERR[e.message] && e.message === "over_remaining" && e.detail ? `${ACT_ERR.over_remaining} المتبقي ${sum(e.detail)} ${cur(r)}.` : ACT_ERR[e.message]) || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "لم يصلنا رد. حدّث الصفحة وتحقق من حالة الطلب قبل إعادة المحاولة.");
       p.no.disabled = false; p.go.textContent = text;
       // Only a clear refusal may be pressed again.
@@ -451,7 +465,7 @@ function submit(p, path, body, after) {
   p.go.onclick = async () => {
     p.go.disabled = p.no.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ الحفظ…";
     try { await post(path, body()); if (after) await after(); await load(); }
-    catch (e) { p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "تعذر الحفظ، حاول مرة أخرى."); p.go.disabled = p.no.disabled = false; p.go.textContent = text; }
+    catch (e) { report("action", e); p.msg.textContent = ACT_ERR[e.message] || (e.message === "salla_refused" ? "رفضت سلة العملية" + (e.detail ? ": " + e.detail : ".") : "تعذر الحفظ، حاول مرة أخرى."); p.go.disabled = p.no.disabled = false; p.go.textContent = text; }
   };
 }
 function askShip(tr, r) {
@@ -472,7 +486,7 @@ function askResolve(tr, r, kind) {
   const p = panel(tr, `${STEP[kind].name} لطلب #${r.order_ref}`, "افتح الطلب في سلة وتحقق: هل تمت العملية فعلًا؟ إذا اخترت «لم تتم» فستتمكن من تنفيذها مرة أخرى، فتأكد أولًا حتى لا تتكرر.", "نعم، تمت");
   submit(p, "/resolve", () => ({ id: r.id, kind, done: true }));
   const n = document.createElement("button"); n.type = "button"; n.className = "danger"; n.textContent = "لم تتم"; p.go.after(n);
-  n.onclick = async () => { n.disabled = p.go.disabled = true; try { await post("/resolve", { id: r.id, kind, done: false }); await load(); } catch (e) { p.msg.textContent = ACT_ERR[e.message] || "تعذر الحفظ."; n.disabled = p.go.disabled = false; } };
+  n.onclick = async () => { n.disabled = p.go.disabled = true; try { await post("/resolve", { id: r.id, kind, done: false }); await load(); } catch (e) { report("action", e); p.msg.textContent = ACT_ERR[e.message] || "تعذر الحفظ."; n.disabled = p.go.disabled = false; } };
 }
 function askReopen(tr, r) {
   const p = panel(tr, `التراجع عن رفض طلب #${r.order_ref}`, "يعود الطلب إلى «قيد الانتظار» لتقرر من جديد، ويصل إلى العميل أنك تعيد النظر في طلبه.", "تراجع عن الرفض");
@@ -552,7 +566,7 @@ $("cfgSave").onclick = async () => {
       widget: { color: $("wColor").value, side: $("wSide").value, bottom: $("wBottom").value },
     });
     dirty = false; await load(); $("cfgMsg").textContent = "تم الحفظ";
-  } catch { $("cfgMsg").textContent = "تعذر الحفظ، حاول مرة أخرى."; }
+  } catch (e) { report("settings", e); $("cfgMsg").textContent = "تعذر الحفظ، حاول مرة أخرى."; }
   b.disabled = false;
 };
 // A decision opens a small confirm row with an optional note to the customer.
@@ -568,6 +582,7 @@ function askDecide(tr, r, status, label) {
     p.go.disabled = p.no.disabled = true; p.msg.textContent = ""; p.go.textContent = "جارٍ الحفظ…";
     try { await post("/decide", { id: r.id, status, note: ta.value }); await load(); }
     catch (e) {
+      report("action", e);
       p.msg.textContent = e.message === "invalid_transition" || e.message === "unauthorized" ? ACT_ERR[e.message] : "تعذر حفظ القرار.";
       p.go.disabled = p.no.disabled = false; p.go.textContent = label;
     }
@@ -582,6 +597,7 @@ function askDecide(tr, r, status, label) {
   {
     try { await bootEmbedded(); }
     catch (e) {
+      report("boot", e);
       // Show the problem inside the Salla panel instead of closing the page.
       $("err").textContent = "تعذر التحقق من حسابك في سلة. حدّث الصفحة. (" + (e && e.message || e) + ")";
       if (embedded) { try { embedded.ready(); } catch (_) {} }
