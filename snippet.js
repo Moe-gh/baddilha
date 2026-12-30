@@ -199,13 +199,13 @@
       "نحفظ تفاصيل طلب الإرجاع (رقم الطلب، المنتج، السبب، اختيارك، ورقم الشحنة إن أضفته) ليعالجه المتجر، وتُحذف تلقائيًا بعد سنتين. " +
       "يرى المتجر عدد طلبات الإرجاع التي قدمتها لديه فقط. " +
       "الصور التي ترفقها لا يراها إلا المتجر، وتُحذف بعد 90 يومًا من إغلاق الطلب. " +
-      "البيانات محفوظة بشكل مشفّر على خوادم في ألمانيا (الاتحاد الأوروبي). " +
+      "تُحفظ البيانات بشكل مشفّر وتُعالج على خوادم خارج المملكة. " +
       "نرسل لك تحديثات طلب الإرجاع على بريدك الإلكتروني المسجل في المتجر، ونقرؤه من المتجر وقت الإرسال. لا نحفظه في قاعدة بياناتنا، لكن نسخة الرسالة تبقى في بريد بدلها المرسل (Gmail). " +
       "لا نبيع بياناتك ولا نشاركها لأغراض التسويق. للاستفسار تواصل مع المتجر أو: baddilha.sa@gmail.com",
       "We don't store your name or mobile number. We use your number to confirm the order is yours, and keep a one-way encrypted fingerprint of it to spot repeated returns. " +
       "We keep the details of the return request (order number, product, reason, your choice, and the tracking number if you add it) so the store can handle it; they are deleted automatically after two years. " +
       "The store sees only the number of returns you requested from it. Only the store sees photos you attach, and they are deleted 90 days after the request is closed. " +
-      "Data is stored encrypted on servers in Germany (EU). " +
+      "Data is stored encrypted and processed on servers outside Saudi Arabia. " +
       "We email you updates at the address saved with the store, which we read from the store when sending. We don't keep it in our database, but a copy of each message stays in Baddilha's sending mailbox (Gmail). " +
       "We never sell your data or share it for marketing. Questions? Contact the store or baddilha.sa@gmail.com") })]);
     [el("p", { cls: "pv", text: "افتح طلب إرجاع جديد أو تابع طلبًا سابقًا برقم طلبك ورقم جوالك." }), el("label", { text: "رقم الطلب" }), order, el("label", { text: "رقم الجوال المسجل في الطلب" }), phone, find, e1, pv].forEach(function (n) { s1.appendChild(n); });
