@@ -1,6 +1,8 @@
 "use strict";
 const BASE = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
 const API = BASE + "/dash";
+// Run every call in Frankfurt: Salla only accepts this app's tokens from there (app access policy).
+const REGION = "?forceFunctionRegion=eu-central-1";
 // Only one way in: inside the Salla merchant panel (embedded page, ?token=... from Salla).
 const q = new URLSearchParams(location.search);
 let auth = null;
@@ -13,7 +15,7 @@ function report(at, e) {
   if (!e || e.api || reports >= 5 || /Failed to fetch|NetworkError|Load failed/i.test(e.message || "")) return;
   reports++;
   const x = { at, name: String(e.name || "Error").slice(0, 60), message: String(e.message || e).slice(0, 500), stack: String(e.stack || "").slice(0, 5000) };
-  fetch(API + "/error", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(x) }).catch(() => {});
+  fetch(API + "/error" + REGION, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(x) }).catch(() => {});
 }
 addEventListener("error", (e) => { if (e.error) report("page", e.error); });
 addEventListener("unhandledrejection", (e) => report("promise", e.reason));
@@ -42,7 +44,7 @@ async function bootEmbedded() {
 }
 async function openSession() {
   const token = embedded.auth.getToken();
-  const r = await fetch(BASE + "/embed/session", {
+  const r = await fetch(BASE + "/embed/session" + REGION, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }),
   });
   const d = await r.json().catch(() => ({}));
@@ -93,7 +95,7 @@ document.addEventListener("click", (e) => {
 function lockedCard(el, text) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "locked"; d.textContent = text; el.append(d); }
 
 async function post(path, body, again) {
-  const r = await fetch(API + path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
+  const r = await fetch(API + path + REGION, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ ...auth, ...body }) });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && !again) { // the 2-hour session ended: open a new one and repeat the request once
     try { await openSession(); } catch (_e) { throw Object.assign(new Error("unauthorized"), { api: true }); }

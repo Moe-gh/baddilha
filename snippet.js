@@ -2,6 +2,8 @@
 // inside the store itself, in a Shadow DOM modal.
 (function () {
   var API = "https://yxdogydhntxmjdnedrew.supabase.co/functions/v1/baddilha/api";
+  // Run every call in Frankfurt: Salla only accepts this app's tokens from there (app access policy).
+  var REGION = "?forceFunctionRegion=eu-central-1";
   var FAULT = ["defect", "not_as_described", "wrong_item"];
   var ERR = {
     order_not_found: "لم نجد طلبًا بهذين الرقمين. تأكد من رقم الطلب ورقم الجوال.",
@@ -135,7 +137,7 @@
     throw new Error("x");
   }
   async function post(path, body) {
-    var r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    var r = await fetch(API + path + REGION, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     var d = {};
     try { d = await r.json(); } catch (e) { d = {}; }
     if (!r.ok) throw new Error(d.error || "x");
@@ -280,7 +282,7 @@
       var w = {};
       try {
         // Sent as plain text, so the browser needs no extra permission request first.
-        var r = await fetch(API + "/widget", { method: "POST", body: JSON.stringify({ store: store }) });
+        var r = await fetch(API + "/widget" + REGION, { method: "POST", body: JSON.stringify({ store: store }) });
         if (r.status === 404) return; // the app isn't active in this store: no button
         if (r.ok) { w = await r.json(); try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), look: w })); } catch (e) {} }
       } catch (e) { w = {}; }
