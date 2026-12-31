@@ -56,7 +56,7 @@ const REASON = { size:"المقاس", color:"اللون", defect:"عيب أو ت
 const RES = { exchange:"استبدال", credit:"رصيد", refund:"استرجاع مبلغ" };
 const STATUS = { pending:"قيد الانتظار", approved:"مقبول", rejected:"مرفوض", completed:"مكتمل", cancelled:"ألغاه العميل" };
 const RISK = { low:"منخفضة", medium:"متوسطة", high:"عالية" };
-const PLAN = { free:"المجانية", basic:"الأساسية", pro:"الاحترافية" };
+const PLAN = { free:"بدون اشتراك فعّال", basic:"الأساسية", pro:"الاحترافية" };
 
 function showPlan(p) {
   const box = $("plan");
@@ -73,7 +73,7 @@ function showPlan(p) {
   const h = document.createElement("span"); h.className = "hint";
   if (!full && !unlimited && p.used >= p.limit * 0.8) h.textContent = (p.used >= p.limit ? "بلغت حد باقتك، ولا يزال متجرك يستقبل الطلبات. " : "اقتربت من حد باقتك. ") + `يتوقف استقبال الطلبات الجديدة عند ${stop} طلبًا حتى بداية الشهر القادم.`;
   else if (full) h.textContent = "توقف استقبال الطلبات الجديدة حتى بداية الشهر القادم، ويُطلب من العملاء التواصل معك مباشرة. يمكنك ترقية باقتك من صفحة التطبيق في سلة.";
-  else if (p.tier === "free") h.textContent = "الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
+  else if (p.tier === "free") h.textContent = "انتهت فترة التجربة أو الاشتراك، فيستقبل متجرك 20 طلبًا فقط في الشهر. اشترك من صفحة التطبيق في سلة: الأساسية (39 ريال): 200 طلب وتقرير أسباب الإرجاع. الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   else if (p.tier === "basic") h.textContent = "الاحترافية (99 ريال): بدون حد، وكشف العملاء كثيري الإرجاع، ورصيد المتجر.";
   if (h.textContent) box.append(h);
 }
