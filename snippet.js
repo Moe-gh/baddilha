@@ -63,7 +63,8 @@
     "استلم المتجر المنتج، وسيكمل طلبك بعد فحصه.": "The store received the product and will complete your request after checking it.",
     "إذا اختلف السعر فسيتواصل معك المتجر بشأن الفرق.": "If the price differs, the store will contact you about the difference.",
     "جارٍ البحث…": "Searching…",
-    "قيد المراجعة": "Under review", "مقبول": "Accepted", "مرفوض": "Declined", "مكتمل": "Completed", "ملغى": "Cancelled",
+    "قيد المراجعة": "Under review", "مقبول": "Accepted", "مرفوض": "Declined", "مكتمل": "Completed", "ملغى": "Cancelled", "تم الاستلام": "Received",
+    "اكتب رقم الطلب ورقم الجوال المسجل فيه.": "Enter your order number and the mobile number on the order.",
     "استبدال": "Exchange", "رصيد في المتجر": "Store credit", "استرجاع المبلغ": "Refund",
     "استبدال واسترجاع": "Returns & exchanges", "إغلاق": "Close", "استبدال أو استرجاع طلب": "Return or exchange an order",
     "رقم الطلب": "Order number", "ابحث عن طلبي": "Find my order", "رقم الجوال المسجل في الطلب": "Mobile number on the order",
@@ -106,7 +107,7 @@
     ".tag{font-size:11px;background:#0f766e;color:#fff;border-radius:999px;padding:1px 7px;margin-inline-start:6px}" +
     ".info{font-size:13px;line-height:1.6;background:#e6f4f2;border-radius:10px;padding:9px 11px;margin-top:8px}.info.w{background:#fef3c7;color:#78350f}" +
     ".pv{margin-top:10px;font-size:12px;color:#5f6f6b}.pv summary{cursor:pointer}.pv p{line-height:1.7;margin:6px 0 0}" +
-    ".tr{border:1px solid #dfe7e4;border-radius:12px;padding:10px 12px;margin-top:8px;line-height:1.7}.tr .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5f6f6b}" +
+    ".old{margin-top:8px}.old>summary{cursor:pointer;color:#0f766e;font-size:13px;padding:6px 0}.tr{border:1px solid #dfe7e4;border-radius:12px;padding:10px 12px;margin-top:8px;line-height:1.7}.tr .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5f6f6b}" +
     ".st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}.st.p{background:#fef3c7;color:#78350f}.st.a{background:#dcfce7;color:#166534}.st.r{background:#fee2e2;color:#991b1b}.st.c{background:#e0e7ff;color:#3730a3}.st.z{background:#e5e7eb;color:#374151}.mini{border:1px solid #0f766e;color:#0f766e;background:#fff;border-radius:8px;padding:7px 12px;margin:8px 0 0;margin-inline-end:6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.mini.bad{border-color:#b91c1c;color:#b91c1c}.tk input{margin-top:6px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #0f766e;outline-offset:2px}" +
     ".tr .m{font-size:13px;background:#f5f8f7;border-radius:8px;padding:7px 9px;margin-top:6px;white-space:pre-line}.it.off{opacity:.55}.it.off small{color:#b45309}.pk{margin-bottom:8px}.pk small{display:block;color:#5f6f6b;margin-bottom:4px}.sec{font-weight:700;margin:4px 0 0}" +
     ".back{background:none;border:0;color:#0f766e;font:inherit;font-weight:600;cursor:pointer;padding:0;margin-bottom:6px}.ph{display:flex;gap:8px;flex-wrap:wrap}.ph span{position:relative}.ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border:0;border-radius:50%;background:#16302b;color:#fff;cursor:pointer;line-height:1}.lnk{color:#0f766e;font-weight:600}.err{color:#b91c1c;margin-top:8px;min-height:1em}.ok{text-align:center;padding:20px 6px}.ok .c{font-size:40px;color:#0f766e}.hide{display:none}";
@@ -330,8 +331,13 @@
       track.textContent = "";
       if (!list || !list.length) return;
       track.appendChild(el("div", { cls: "sec", text: "طلباتك السابقة على هذا الطلب" }));
+      // Finished requests (cancelled, rejected, settled) fold away so open ones and the new-request form stay in view.
+      var isDone = function (r) { return r.status === "cancelled" || r.status === "rejected" || (r.status === "completed" && r.settled !== false); };
+      var openN = list.filter(function (r) { return !isDone(r); }).length;
+      var doneN = list.length - openN;
+      var fold = doneN && (openN || (found && found.can_create)) ? el("details", { cls: "old" }, [el("summary", { text: L("الطلبات المنتهية (" + doneN + ")", "Closed requests (" + doneN + ")") })]) : null;
       list.forEach(function (r) {
-        var st = ST[r.status] || [r.status, "p"];
+        var st = r.status === "completed" && r.settled === false ? ["تم الاستلام", "a"] : ST[r.status] || [r.status, "p"];
         var box = el("div", { cls: "tr" }, [
           el("div", { cls: "h" }, [el("span", { text: L("رقم المتابعة ", "Reference ") + r.ref + " · " + fmtDate(r.created_at) }), el("span", { cls: "st " + st[1], text: st[0] })]),
           el("div", { text: r.items.map(label).join(L("، ", ", ")) + " · " + T(RS[r.resolution] || "") + (r.wanted ? ": " + r.wanted : "") })
@@ -368,8 +374,9 @@
           box.appendChild(pr);
           box.appendChild(trackForm(r));
         }
-        track.appendChild(box);
+        (fold && isDone(r) ? fold : track).appendChild(box);
       });
+      if (fold) track.appendChild(fold);
       if (found && found.can_create) track.appendChild(el("div", { cls: "sec", text: "طلب جديد", style: "margin-top:14px" }));
     }
     function showInfo() {
@@ -471,6 +478,11 @@
     ov.addEventListener("click", function (ev) { if (ev.target === ov) hide(); });
 
     find.addEventListener("click", async function () {
+      if (!/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(order.value) || !/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(phone.value)) {
+        e1.textContent = T("اكتب رقم الطلب ورقم الجوال المسجل فيه.");
+        (order.value.trim() ? phone : order).focus();
+        return;
+      }
       e1.textContent = ""; find.disabled = true; find.textContent = T("جارٍ البحث…");
       try {
         var pow = await solvePuzzle();

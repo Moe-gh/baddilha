@@ -498,10 +498,12 @@ function askReopen(tr, r) {
 const REPLIES = ["نعتذر، انتهت مدة الإرجاع لهذا المنتج.", "نعتذر، يبدو أن المنتج مستخدم أو ينقصه التغليف الأصلي.", "نرجو تغليف المنتج جيدًا وإرفاق الفاتورة معه."];
 // A reply that apologises belongs to a rejection, so it isn't offered when accepting or receiving.
 const SORRY = /^\s*(نعتذر|نأسف|عذر|للأسف|يؤسفنا|معذرة)/;
+// A reply that tells the customer how to send the product back belongs to an acceptance, not a rejection.
+const ASK = /^\s*(نرجو|يرجى|الرجاء|رجاء)/;
 function noteBox(to, before, status) {
   const ta = document.createElement("textarea"); ta.maxLength = 500; ta.placeholder = "ملاحظة للعميل (اختيارية)"; ta.setAttribute("aria-label", "ملاحظة للعميل");
   const chips = document.createElement("div"); chips.className = "chips";
-  for (const t of myReplies().filter((x) => status === "rejected" || !SORRY.test(x))) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => { ta.value = (ta.value ? ta.value.trim() + "\n" : "") + t; ta.focus(); }; chips.append(b); }
+  for (const t of myReplies().filter((x) => status === "rejected" ? !ASK.test(x) : !SORRY.test(x))) { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => { ta.value = (ta.value ? ta.value.trim() + "\n" : "") + t; ta.focus(); }; chips.append(b); }
   if (before) { to.insertBefore(ta, before); to.insertBefore(chips, before); } else to.append(ta, chips);
   return ta;
 }
